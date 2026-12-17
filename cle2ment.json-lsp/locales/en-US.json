@@ -1,5 +1,7 @@
 {
   "plugin.name": "JSON Language Support",
   "plugin.description": "Syntax diagnostics, JSON Schema validation, completions and hover for JSON and JSONC. Uses a standalone language server without VS Code.",
-  "server.missing": "Install Node.js and vscode-langservers-extracted. Make sure vscode-json-language-server is on Winc's PATH."
+  "windowsServer.title": "Windows language server launcher",
+  "windowsServer.description": "Use .cmd for npm or .exe for a standalone executable. Winc checks project node_modules/.bin before PATH.",
+  "server.missing": "Install Node.js and vscode-langservers-extracted. Check project node_modules/.bin or PATH for the selected launcher. Windows defaults to .cmd."
 }

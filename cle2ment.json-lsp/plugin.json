@@ -3,19 +3,35 @@
   "id": "cle2ment.json-lsp",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "winc": ">=0.3.601",
   "permissions": [
-    { "kind": "process", "command": "vscode-json-language-server" }
+    { "kind": "process", "command": "vscode-json-language-server" },
+    { "kind": "process", "command": "vscode-json-language-server.cmd" }
   ],
   "requires": [
     {
-      "program": "vscode-json-language-server",
+      "program": "${setting:windowsServer}",
+      "fallback": {
+        "windows": "vscode-json-language-server.cmd",
+        "default": "vscode-json-language-server"
+      },
       "message": "%server.missing%",
       "url": "https://github.com/hrsh7th/vscode-langservers-extracted"
     }
   ],
   "contributes": {
+    "settings": [
+      {
+        "key": "windowsServer",
+        "type": "choice",
+        "title": "%windowsServer.title%",
+        "description": "%windowsServer.description%",
+        "options": ["", "vscode-json-language-server"],
+        "optionLabels": ["npm (.cmd)", "Windows (.exe)"],
+        "default": ""
+      }
+    ],
     "languages": [
       {
         "id": "jsonc",
@@ -34,8 +50,52 @@
       }
     ],
     "languageServers": [
-      { "language": "json", "command": "vscode-json-language-server", "args": ["--stdio"] },
-      { "language": "jsonc", "command": "vscode-json-language-server", "args": ["--stdio"] }
+      {
+        "language": "json",
+        "command": "vscode-json-language-server.cmd",
+        "args": ["--stdio"],
+        "platforms": ["windows"],
+        "localBin": ["node_modules/.bin"],
+        "when": { "settings": { "windowsServer": "" } }
+      },
+      {
+        "language": "jsonc",
+        "command": "vscode-json-language-server.cmd",
+        "args": ["--stdio"],
+        "platforms": ["windows"],
+        "localBin": ["node_modules/.bin"],
+        "when": { "settings": { "windowsServer": "" } }
+      },
+      {
+        "language": "json",
+        "command": "vscode-json-language-server.exe",
+        "args": ["--stdio"],
+        "platforms": ["windows"],
+        "localBin": ["node_modules/.bin"],
+        "when": { "settings": { "windowsServer": "vscode-json-language-server" } }
+      },
+      {
+        "language": "jsonc",
+        "command": "vscode-json-language-server.exe",
+        "args": ["--stdio"],
+        "platforms": ["windows"],
+        "localBin": ["node_modules/.bin"],
+        "when": { "settings": { "windowsServer": "vscode-json-language-server" } }
+      },
+      {
+        "language": "json",
+        "command": "vscode-json-language-server",
+        "args": ["--stdio"],
+        "platforms": ["linux", "macos"],
+        "localBin": ["node_modules/.bin"]
+      },
+      {
+        "language": "jsonc",
+        "command": "vscode-json-language-server",
+        "args": ["--stdio"],
+        "platforms": ["linux", "macos"],
+        "localBin": ["node_modules/.bin"]
+      }
     ],
     "snippets": [
       { "language": "json", "path": "snippets/schemas.json" },

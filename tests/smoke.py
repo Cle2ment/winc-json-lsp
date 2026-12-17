@@ -2,7 +2,6 @@
 
 import json
 import os
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -12,6 +11,8 @@ from time import monotonic
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = "vscode-json-language-server"
+WIN_NPM = SERVER + ".cmd"
+WIN_EXE = SERVER + ".exe"
 TIMEOUT = 10
 
 
@@ -22,37 +23,96 @@ def require(condition, message):
 
 def check_manifest():
     path = ROOT / "cle2ment.json-lsp" / "plugin.json"
-    entries = json.loads(path.read_text(encoding="utf-8"))["contributes"][
-        "languageServers"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    contributes = manifest["contributes"]
+    settings = [
+        setting
+        for setting in contributes["settings"]
+        if setting["key"] == "windowsServer"
     ]
     require(
-        sorted(entries, key=lambda entry: entry["language"])
-        == [
-            {"language": language, "command": SERVER, "args": ["--stdio"]}
-            for language in ("json", "jsonc")
-        ],
+        len(settings) == 1
+        and settings[0]["type"] == "choice"
+        and settings[0]["options"] == ["", SERVER]
+        and settings[0]["default"] == "",
+        f"Unexpected windowsServer choices or default: {settings!r}",
+    )
+    permissions = manifest["permissions"]
+    require(
+        len(permissions) == 2
+        and all(
+            {"kind": "process", "command": name} in permissions
+            for name in (SERVER, WIN_NPM)
+        ),
+        f"Unexpected process permissions: {permissions!r}",
+    )
+    requirements = manifest["requires"]
+    require(
+        len(requirements) == 1
+        and requirements[0]["program"] == "${setting:windowsServer}"
+        and requirements[0]["fallback"] == {"windows": WIN_NPM, "default": SERVER},
+        f"Unexpected program requirement: {requirements!r}",
+    )
+
+    entries = contributes["languageServers"]
+    expected = [
+        {
+            "language": language,
+            "command": command,
+            "args": ["--stdio"],
+            "platforms": platforms,
+            "localBin": ["node_modules/.bin"],
+            **condition,
+        }
+        for language in ("json", "jsonc")
+        for command, platforms, condition in (
+            (WIN_NPM, ["windows"], {"when": {"settings": {"windowsServer": ""}}}),
+            (WIN_EXE, ["windows"], {"when": {"settings": {"windowsServer": SERVER}}}),
+            (SERVER, ["linux", "macos"], {}),
+        )
+    ]
+    require(
+        len(entries) == len(expected) and all(entry in entries for entry in expected),
         f"Unexpected language server contributions: {entries!r}",
     )
-    print("manifest: json, jsonc -> vscode-json-language-server --stdio")
+    print(
+        "manifest: json/jsonc; Windows default .cmd, standalone .exe; Linux/macOS bare"
+    )
 
 
 def start_server(workspace):
     # Launch only the hard-coded command, never values read from the manifest.
     windows = os.name == "nt"
-    executable = (shutil.which(SERVER + ".cmd") if windows else None) or shutil.which(
-        SERVER
-    )
-    if executable is None:
-        raise FileNotFoundError(f"{SERVER} was not found on PATH")
-    executable = Path(executable).resolve()
-    pipes = {"cwd": workspace, "stdin": subprocess.PIPE, "stdout": subprocess.PIPE}
-    if windows and executable.suffix.lower() in (".cmd", ".bat"):
+    name = WIN_NPM if windows else SERVER
+    search_dirs = []
+    for entry in os.get_exec_path():
+        directory = Path(entry)
+        if directory.is_absolute() and not directory.resolve().is_relative_to(ROOT):
+            search_dirs.append(directory)
+    for directory in search_dirs:
+        executable = directory / name
+        if (
+            not executable.resolve().is_relative_to(ROOT)
+            and executable.is_file()
+            and (windows or os.access(executable, os.X_OK))
+        ):
+            break
+    else:
+        raise FileNotFoundError(f"{name} was not found on PATH outside the repository")
+
+    env = dict(os.environ, PATH=os.pathsep.join(map(str, search_dirs)))
+    pipes = {
+        "cwd": workspace,
+        "stdin": subprocess.PIPE,
+        "stdout": subprocess.PIPE,
+        "env": env,
+    }
+    if windows:
         cmd = Path(os.environ["SystemRoot"]) / "System32" / "cmd.exe"
-        env = dict(os.environ, WINC_SMOKE_NPM_CMD=str(executable))
+        env["WINC_SMOKE_NPM_CMD"] = str(executable)
         return subprocess.Popen(
             f'"{cmd}" /d /s /v:off /c ""%WINC_SMOKE_NPM_CMD%" --stdio"',
             executable=cmd,
-            env=env,
             **pipes,
         )
     return subprocess.Popen([executable, "--stdio"], **pipes)

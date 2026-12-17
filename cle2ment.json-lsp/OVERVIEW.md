@@ -2,16 +2,29 @@
 
 ## 准备语言服务器
 
-需要 Winc 0.3.601 或更高版本、Node.js 和独立的 `vscode-json-language-server`。
-已安装该程序时，确保它在 Winc 的 `PATH` 中即可。否则可在终端手动安装：
+需要 Winc 0.3.601 或更高版本。已有 `vscode-json-language-server` 则无需重复安装。
+Winc 从语言服务器根目录开始，逐级向上查找 `node_modules/.bin`，找不到时才使用
+`PATH`。仅批准来自可信项目的程序。若两处都没有该服务器，可安装 Node.js 后执行：
 
 ```sh
 npm install --global vscode-langservers-extracted@4.10.0
 ```
 
-重启 Winc，启用插件并批准运行 `vscode-json-language-server`。插件通过标准输入输出
-与程序通信，不启动 VS Code。已有的 `lsp.commands.json` 或 `lsp.commands.jsonc`
-会覆盖相应的插件命令。
+修改 `PATH` 后请重启 Winc。启用插件并批准对应的程序权限，升级时也请检查新权限。
+
+| 运行环境 | 默认入口 |
+| --- | --- |
+| Windows（npm） | `vscode-json-language-server.cmd` |
+| macOS / Linux | `vscode-json-language-server` |
+
+Windows 若仅安装了 `vscode-json-language-server.exe`，请在插件设置的「Windows
+语言服务器入口」选择 `Windows (.exe)`。两种入口不会互相回退。可用
+`where.exe vscode-json-language-server.cmd` 检查默认入口是否在 `PATH` 中；
+项目安装的程序则请检查 `node_modules/.bin`。
+
+插件不需要 VS Code，不执行任意自定义路径。已有的 `lsp.commands.json` 或
+`lsp.commands.jsonc` 会覆盖相应的插件命令。若语法诊断生效但没有特定属性的补全，
+请检查下方的 Schema 关联。
 
 ## 语言识别与格式化
 
@@ -74,9 +87,11 @@ Schema 的诊断、补全和说明可能不可用。
 
 ## English
 
-Install Node.js and run the npm command above, or expose an existing standalone
-`vscode-json-language-server` on Winc's `PATH`. Restart Winc, enable the plugin
-and approve that program. VS Code is not required. User LSP commands take precedence.
+Winc checks `node_modules/.bin` from the server root upwards, then `PATH`. If needed,
+install Node.js and run the npm command above. Windows defaults to the npm `.cmd`
+launcher; select `.exe` in plugin settings for a standalone executable. Approve the
+selected launcher and only trust project tools you recognize. User LSP commands
+take precedence. VS Code is not required.
 
 Use `JSON with Comments` for additional commented files. Type `schema` inside
 the root object to insert a local path or a trusted schema URL. The server fetches

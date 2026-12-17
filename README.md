@@ -6,8 +6,8 @@
 
 ## 安装
 
-1. 安装 Node.js。若已有独立语言服务器，把包含 `vscode-json-language-server`
-   的目录加入启动 Winc 时的 `PATH` 即可，不必重复安装。也可用 npm 安装已测试的版本：
+1. 已有语言服务器时不必重复安装。插件从语言服务器根目录开始，逐级向上查找
+   `node_modules/.bin`，再查找 Winc 的 `PATH`。若两处都没有，可安装 Node.js 后执行：
 
    ```sh
    npm install --global vscode-langservers-extracted@4.10.0
@@ -21,7 +21,13 @@
    https://github.com/Cle2ment/winc-json-lsp
    ```
 
-3. 启用插件，核对并批准运行 `vscode-json-language-server` 的权限。
+3. 启用插件，核对并批准 JSON 语言服务器的运行权限。若 Winc 询问是否运行项目内的
+   程序，请先确认项目可信。插件不申请通用进程权限。
+
+**Windows 从 0.1.0 升级：** 旧版的无后缀命令会被 Winc 解析成 `.exe`，
+即使终端能找到 npm 的 `.cmd` 也可能无法启动。0.2.0 默认使用 `.cmd`，升级后请批准
+新增的 `vscode-json-language-server.cmd` 权限。若仅有同名 `.exe`，在插件设置的
+「Windows 语言服务器入口」选择 `Windows (.exe)`。macOS 和 Linux 仍使用无后缀命令。
 
 也可以用下方打包命令生成 ZIP，然后通过「添加插件 → 选择 ZIP 压缩包」安装。
 开发调试时，直接登记 `cle2ment.json-lsp/` 为开发插件，不要同时加载两份。
@@ -33,10 +39,11 @@ Schema，切换前请先阅读[关联方式和限制](https://github.com/Cle2men
 
 ### Installation in English
 
-Install Node.js and run the npm command above, or put your existing standalone
-`vscode-json-language-server` on Winc's `PATH`. Restart Winc 0.3.601 or later.
+Use an existing server in `node_modules/.bin` or on Winc's `PATH`, or install
+Node.js and run the npm command above. Restart Winc after changing `PATH`.
 Search Community Plugins for `winc-json-lsp`, or install from the Git URL above.
-Select `cle2ment.json-lsp`, enable it and approve the server. VS Code is not required.
+Enable `cle2ment.json-lsp` and approve the server. Windows defaults to npm's `.cmd`;
+choose `.exe` in plugin settings if needed. Only approve project tools you trust.
 
 ## 在 Winc 中验证
 
@@ -62,13 +69,14 @@ Select `cle2ment.json-lsp`, enable it and approve the server. VS Code is not req
 
 ## 检查与打包
 
-从仓库根目录执行。离线测试需要 Python 3.9+ 和已在 `PATH` 中的语言服务器；
-它检查启动声明并直接测试 stdio 协议，不代替 Winc 界面的加载和权限测试。
+从仓库根目录执行。离线测试需要 Python 3.9+ 和在 `PATH` 中的默认语言服务器
+（Windows 使用 `.cmd`）。测试核对各平台的启动声明，再直接验证 stdio 协议；
+它不会自动执行项目内的程序，也不代替 Winc 界面的加载和权限测试。
 
 ```sh
 winc plugin check cle2ment.json-lsp
 python -B tests/smoke.py
-winc plugin pack cle2ment.json-lsp -o cle2ment.json-lsp-0.1.0.zip
+winc plugin pack cle2ment.json-lsp -o cle2ment.json-lsp-0.2.0.zip
 ```
 
 Windows 上如 `winc` 启动器未显示检查结果，可在 PowerShell 中直接调用
