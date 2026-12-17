@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 私密报告安全漏洞 / Report a vulnerability privately
+    url: https://github.com/Cle2ment/winc-json-lsp/security/advisories/new
+    about: 不要公开漏洞复现步骤或敏感信息。Do not disclose security details in public issues.
+  - name: 安装与配置 / Installation and configuration
+    url: https://github.com/Cle2ment/winc-json-lsp#安装
+    about: 查看安装方式、Windows 启动入口与验证步骤。Check setup and troubleshooting steps.

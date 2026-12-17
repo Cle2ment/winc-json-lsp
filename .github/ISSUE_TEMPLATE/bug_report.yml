@@ -1,0 +1,46 @@
+name: 缺陷报告 / Bug report
+description: 报告启动、语言识别、诊断、补全或安装问题。Report unexpected behavior.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先搜索已有 Issue。不要粘贴完整配置、令牌、私有路径或内部 URL。
+        Please redact private data. [Report security issues privately](https://github.com/Cle2ment/winc-json-lsp/security/advisories/new).
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境 / Environment
+      description: 操作系统、Winc 和插件版本、语言服务器版本和安装方式。未知项可留空。
+      placeholder: |
+        OS:
+        Winc:
+        JSON(C):
+        vscode-langservers-extracted:
+        Launcher (project / PATH, .cmd / .exe):
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 请提供最小示例、文件名、Winc 识别的语言及相关 Schema 来源。
+      placeholder: |
+        1. Open demo.jsonc …
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为 / Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为 / Actual behavior
+      description: 可附脱敏的错误信息或截图。Include redacted errors if available.
+    validations:
+      required: true

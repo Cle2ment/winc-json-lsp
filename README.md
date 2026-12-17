@@ -4,6 +4,10 @@
 插件只包含清单、翻译、代码片段和说明。它调用本机的 `vscode-json-language-server`，
 不依赖 VS Code，也不会自动下载程序。
 
+[下载 ZIP](https://github.com/Cle2ment/winc-json-lsp/releases/latest) ·
+[提交 Issue](https://github.com/Cle2ment/winc-json-lsp/issues/new/choose) ·
+[贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [安全报告](SECURITY.md)
+
 ## 安装
 
 1. 已有语言服务器时不必重复安装。插件从语言服务器根目录开始，逐级向上查找
@@ -83,6 +87,12 @@ python -B tests/smoke.py
 Windows 上如 `winc` 启动器未显示检查结果，可在 PowerShell 中直接调用
 `& "$env:LOCALAPPDATA\Programs\winc\winc.exe" plugin check cle2ment.json-lsp`。
 
+## 参与贡献
+
+欢迎用中文或英文提问、报告问题、改进翻译或提交代码。请先阅读[贡献指南](CONTRIBUTING.md)
+和[行为准则](CODE_OF_CONDUCT.md)，PR 的目标分支是 `master`。发现安全漏洞请
+[私密报告](https://github.com/Cle2ment/winc-json-lsp/security/advisories/new)，不要公开复现细节。
+
 ## 发布
 
 Pull Request 和 `master` 分支推送会运行 Winc 检查和语言服务测试，不发布安装包。
@@ -98,6 +108,17 @@ git push --atomic origin master refs/tags/v0.2.3
 核对标签与清单版本，检查和测试通过后，在运行器临时目录打包并将 ZIP 附到对应的
 GitHub Release。无需在本地生成或提交 ZIP。补发已有标签时，从 `master` 手动运行
 工作流并填写标签名；工作流使用该标签下的源码，不覆盖已有同名附件。
+
+## 许可证
+
+Copyright © 2026 Cle2ment and JSON(C) contributors.
+
+本项目采用 [GNU 通用公共许可证第 3 版或任何后续版本](LICENSE)
+（`GPL-3.0-or-later`）。你可以按许可证条款使用、修改和再分发本项目。本项目不提供担保。
+Winc 和独立安装的语言服务器不随插件分发，各自适用其自身的许可证。
+
+JSON(C) is free software under the GNU General Public License, version 3 or
+(at your option) any later version. It is distributed without any warranty.
 
 参考：[Winc 插件手册 §18](https://winc.si/zh-cn/manual/plugins/) ·
 [清单 Schema](https://winc.si/schema/plugin.schema.json) ·
