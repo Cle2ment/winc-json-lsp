@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Capitalize the plugin name as `JSON(C)` in English and Simplified Chinese.
+
 ## 0.2.1
 
 - Rename the plugin to `Json(c)` in English and Simplified Chinese. The plugin ID,

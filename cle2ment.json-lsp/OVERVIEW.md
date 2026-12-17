@@ -1,4 +1,4 @@
-# Json(c) · JSON / JSONC
+# JSON(C) · JSON / JSONC
 
 ## 准备语言服务器
 

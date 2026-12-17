@@ -1,4 +1,4 @@
-# Json(c) · Winc 的 JSON / JSONC 语言支持
+# JSON(C) · Winc 的 JSON / JSONC 语言支持
 
 `cle2ment.json-lsp` 为 Winc 0.3.601 及以上版本声明 JSON 和 JSONC 语言服务。
 插件只包含清单、翻译、代码片段和说明。它调用本机的 `vscode-json-language-server`，
@@ -76,7 +76,7 @@ choose `.exe` in plugin settings if needed. Only approve project tools you trust
 ```sh
 winc plugin check cle2ment.json-lsp
 python -B tests/smoke.py
-winc plugin pack cle2ment.json-lsp -o cle2ment.json-lsp-0.2.1.zip
+winc plugin pack cle2ment.json-lsp -o cle2ment.json-lsp-0.2.2.zip
 ```
 
 Windows 上如 `winc` 启动器未显示检查结果，可在 PowerShell 中直接调用

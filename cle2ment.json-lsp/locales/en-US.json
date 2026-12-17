@@ -1,5 +1,5 @@
 {
-  "plugin.name": "Json(c)",
+  "plugin.name": "JSON(C)",
   "plugin.description": "Syntax diagnostics, JSON Schema validation, completions and hover for JSON and JSONC. Uses a standalone language server without VS Code.",
   "windowsServer.title": "Windows language server launcher",
   "windowsServer.description": "Use .cmd for npm or .exe for a standalone executable. Winc checks project node_modules/.bin before PATH.",
