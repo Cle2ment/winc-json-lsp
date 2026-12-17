@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 name: Winc plugin
 
 on:
@@ -73,9 +74,16 @@ jobs:
         shell: bash
         run: |
           zip="$RUNNER_TEMP/cle2ment.json-lsp-${TAG#v}.zip"
+          # Historical tags predate LICENSE. Use only files from the checked-out tag.
+          if [[ -f LICENSE ]]; then
+            cp LICENSE cle2ment.json-lsp/LICENSE
+          fi
           "$RUNNER_TEMP/winc/usr/bin/winc" plugin pack cle2ment.json-lsp -o "$zip"
           unzip -tq "$zip"
           unzip -p "$zip" plugin.json | cmp - cle2ment.json-lsp/plugin.json
+          if [[ -f LICENSE ]]; then
+            unzip -p "$zip" LICENSE | cmp - LICENSE
+          fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: env.TAG != ''

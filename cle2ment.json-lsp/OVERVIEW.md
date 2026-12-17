@@ -97,3 +97,11 @@ Use `JSON with Comments` for additional commented files. Type `schema` inside
 the root object to insert a local path or a trusted schema URL. The server fetches
 remote schemas; the plugin does not infer schemas from filenames. JSONC has its
 own formatter settings. The plugin does not install tools or change your settings.
+
+## 许可证 · License
+
+Copyright © 2026 Cle2ment and JSON(C) contributors.
+GNU General Public License version 3 or (at your option) any later version
+(`GPL-3.0-or-later`), without warranty.
+[许可全文](https://github.com/Cle2ment/winc-json-lsp/blob/master/LICENSE) ·
+[源码及各版本标签](https://github.com/Cle2ment/winc-json-lsp/tags)

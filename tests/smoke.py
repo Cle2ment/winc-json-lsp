@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Offline stdio smoke test; run with an installed JSON language server on PATH."""
 
 import json
