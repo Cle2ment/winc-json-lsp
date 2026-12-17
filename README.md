@@ -29,7 +29,9 @@
 新增的 `vscode-json-language-server.cmd` 权限。若仅有同名 `.exe`，在插件设置的
 「Windows 语言服务器入口」选择 `Windows (.exe)`。macOS 和 Linux 仍使用无后缀命令。
 
-也可以用下方打包命令生成 ZIP，然后通过「添加插件 → 选择 ZIP 压缩包」安装。
+离线安装：从 [最新 Release](https://github.com/Cle2ment/winc-json-lsp/releases/latest)
+下载 `cle2ment.json-lsp-<版本>.zip`（不是 GitHub 自动生成的 `Source code`），
+然后通过「添加插件 → 选择 ZIP 压缩包」安装。
 开发调试时，直接登记 `cle2ment.json-lsp/` 为开发插件，不要同时加载两份。
 
 **从自定义命令切换：** 用户的 `lsp.commands.json` 和 `lsp.commands.jsonc`
@@ -67,7 +69,7 @@ choose `.exe` in plugin settings if needed. Only approve project tools you trust
 }
 ```
 
-## 检查与打包
+## 本地检查
 
 从仓库根目录执行。离线测试需要 Python 3.9+ 和在 `PATH` 中的默认语言服务器
 （Windows 使用 `.cmd`）。测试核对各平台的启动声明，再直接验证 stdio 协议；
@@ -76,11 +78,26 @@ choose `.exe` in plugin settings if needed. Only approve project tools you trust
 ```sh
 winc plugin check cle2ment.json-lsp
 python -B tests/smoke.py
-winc plugin pack cle2ment.json-lsp -o cle2ment.json-lsp-0.2.2.zip
 ```
 
 Windows 上如 `winc` 启动器未显示检查结果，可在 PowerShell 中直接调用
 `& "$env:LOCALAPPDATA\Programs\winc\winc.exe" plugin check cle2ment.json-lsp`。
+
+## 发布
+
+Pull Request 和 `master` 分支推送会运行 Winc 检查和语言服务测试，不发布安装包。
+发版时更新 `cle2ment.json-lsp/plugin.json` 的 `version` 和 `CHANGELOG.md`，提交后
+推送同版本的标签（例如清单版本 `0.2.3` 对应 `v0.2.3`）。
+
+```sh
+git tag -a v0.2.3 -m "JSON(C) 0.2.3"
+git push --atomic origin master refs/tags/v0.2.3
+```
+
+[GitHub Actions](https://github.com/Cle2ment/winc-json-lsp/actions/workflows/release.yml)
+核对标签与清单版本，检查和测试通过后，在运行器临时目录打包并将 ZIP 附到对应的
+GitHub Release。无需在本地生成或提交 ZIP。补发已有标签时，从 `master` 手动运行
+工作流并填写标签名；工作流使用该标签下的源码，不覆盖已有同名附件。
 
 参考：[Winc 插件手册 §18](https://winc.si/zh-cn/manual/plugins/) ·
 [清单 Schema](https://winc.si/schema/plugin.schema.json) ·
