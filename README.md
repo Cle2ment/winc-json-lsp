@@ -1,0 +1,79 @@
+# JSON 语言支持 · Winc
+
+`cle2ment.json-lsp` 为 Winc 0.3.601 及以上版本声明 JSON 和 JSONC 语言服务。
+插件只包含清单、翻译、代码片段和说明。它调用本机的 `vscode-json-language-server`，
+不依赖 VS Code，也不会自动下载程序。
+
+## 安装
+
+1. 安装 Node.js。若已有独立语言服务器，把包含 `vscode-json-language-server`
+   的目录加入启动 Winc 时的 `PATH` 即可，不必重复安装。也可用 npm 安装已测试的版本：
+
+   ```sh
+   npm install --global vscode-langservers-extracted@4.10.0
+   ```
+
+2. 修改 `PATH` 后完全退出并重新启动 Winc。打开「设置 → 插件 → 社区插件」，
+   刷新后搜索 `winc-json-lsp`，选择 `Cle2ment/winc-json-lsp`，安装 `cle2ment.json-lsp`。
+   如果列表中未显示，使用「添加插件 → 从 Git 地址安装」，输入：
+
+   ```text
+   https://github.com/Cle2ment/winc-json-lsp
+   ```
+
+3. 启用插件，核对并批准运行 `vscode-json-language-server` 的权限。
+
+也可以用下方打包命令生成 ZIP，然后通过「添加插件 → 选择 ZIP 压缩包」安装。
+开发调试时，直接登记 `cle2ment.json-lsp/` 为开发插件，不要同时加载两份。
+
+**从自定义命令切换：** 用户的 `lsp.commands.json` 和 `lsp.commands.jsonc`
+优先于对应的插件命令。先备份，再仅移除要交给插件的键。不要用空数组代替删除，
+它表示禁用语言服务。要回退，禁用插件并恢复备份。若旧命令负责按文件名关联
+Schema，切换前请先阅读[关联方式和限制](https://github.com/Cle2ment/winc-json-lsp/blob/HEAD/cle2ment.json-lsp/OVERVIEW.md)。
+
+### Installation in English
+
+Install Node.js and run the npm command above, or put your existing standalone
+`vscode-json-language-server` on Winc's `PATH`. Restart Winc 0.3.601 or later.
+Search Community Plugins for `winc-json-lsp`, or install from the Git URL above.
+Select `cle2ment.json-lsp`, enable it and approve the server. VS Code is not required.
+
+## 在 Winc 中验证
+
+把下面的内容分别保存为 `demo.json` 和 `demo.jsonc`，确认后者的语言为
+`JSON with Comments`。只有前者应报告注释错误。
+
+```jsonc
+{
+  // JSONC 允许注释
+  "enabled": true
+}
+```
+
+再用下面的内容替换 `demo.json`。联网时，`name` 应提示类型需要是字符串。
+悬停在键名上查看说明；在对象内另起一行尝试补全 `scripts`。
+
+```json
+{
+  "$schema": "https://www.schemastore.org/package.json",
+  "name": 42
+}
+```
+
+## 检查与打包
+
+从仓库根目录执行。离线测试需要 Python 3.9+ 和已在 `PATH` 中的语言服务器；
+它检查启动声明并直接测试 stdio 协议，不代替 Winc 界面的加载和权限测试。
+
+```sh
+winc plugin check cle2ment.json-lsp
+python -B tests/smoke.py
+winc plugin pack cle2ment.json-lsp -o cle2ment.json-lsp-0.1.0.zip
+```
+
+Windows 上如 `winc` 启动器未显示检查结果，可在 PowerShell 中直接调用
+`& "$env:LOCALAPPDATA\Programs\winc\winc.exe" plugin check cle2ment.json-lsp`。
+
+参考：[Winc 插件手册 §18](https://winc.si/zh-cn/manual/plugins/) ·
+[清单 Schema](https://winc.si/schema/plugin.schema.json) ·
+[独立语言服务器](https://github.com/hrsh7th/vscode-langservers-extracted)
