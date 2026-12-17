@@ -81,7 +81,7 @@ choose `.exe` in plugin settings if needed. Only approve project tools you trust
 
 ```sh
 winc plugin check cle2ment.json-lsp
-python -B tests/smoke.py
+python -B tests/test_json_language_server.py
 ```
 
 Windows 上如 `winc` 启动器未显示检查结果，可在 PowerShell 中直接调用

@@ -67,7 +67,7 @@ jobs:
         shell: bash
         run: |
           npm install --prefix "$RUNNER_TEMP/lsp" --ignore-scripts --no-audit --no-fund vscode-langservers-extracted@4.10.0
-          PATH="$RUNNER_TEMP/lsp/node_modules/.bin:$PATH" python3 -B tests/smoke.py
+          PATH="$RUNNER_TEMP/lsp/node_modules/.bin:$PATH" python3 -B tests/test_json_language_server.py
 
       - name: Pack and verify the installable ZIP
         if: env.TAG != ''

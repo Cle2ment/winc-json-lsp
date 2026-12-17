@@ -28,7 +28,7 @@
 
    ```sh
    winc plugin check cle2ment.json-lsp
-   python -B tests/smoke.py
+   python -B tests/test_json_language_server.py
    ```
 
    前者需要 Winc 0.3.601 或更高版本。后者需要 Python 3.9+、Node.js 和
@@ -41,7 +41,8 @@
 
 目标分支选 `master`。说明改动前后的行为、关联 Issue、测试结果及兼容性影响。
 只改文档时，说明检查过哪些链接或示例即可。不要提交 ZIP、`node_modules` 或个人配置；
-除非专门准备发版，否则不必改版本号或推送标签。CI 会检查插件并运行冒烟测试。
+除非专门准备发版，否则不必改版本号或推送标签。CI 会检查插件，并通过 stdio 验证
+JSON 与 JSONC 的注释诊断，以及本地 JSON Schema 的类型诊断、补全和悬停提示。
 
 提交贡献意味着你有权提交这些内容，并同意按项目的 [GPL-3.0-or-later](LICENSE)
 许可分发。引用第三方材料时，请说明来源、许可和需要保留的声明。
