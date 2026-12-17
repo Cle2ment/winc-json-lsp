@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Rename the plugin to `Json(c)` in English and Simplified Chinese. The plugin ID,
+  settings and permissions are unchanged.
+
 ## 0.2.0
 
 - Fix Windows npm startup by naming `vscode-json-language-server.cmd` explicitly.

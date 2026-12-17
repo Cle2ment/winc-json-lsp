@@ -1,4 +1,4 @@
-# JSON 语言支持 · JSON Language Support
+# Json(c) · JSON / JSONC
 
 ## 准备语言服务器
 
