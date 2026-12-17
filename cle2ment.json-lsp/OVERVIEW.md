@@ -1,0 +1,84 @@
+# JSON 语言支持 · JSON Language Support
+
+## 准备语言服务器
+
+需要 Winc 0.3.601 或更高版本、Node.js 和独立的 `vscode-json-language-server`。
+已安装该程序时，确保它在 Winc 的 `PATH` 中即可。否则可在终端手动安装：
+
+```sh
+npm install --global vscode-langservers-extracted@4.10.0
+```
+
+重启 Winc，启用插件并批准运行 `vscode-json-language-server`。插件通过标准输入输出
+与程序通信，不启动 VS Code。已有的 `lsp.commands.json` 或 `lsp.commands.jsonc`
+会覆盖相应的插件命令。
+
+## 语言识别与格式化
+
+- 普通 `.json` 使用严格 JSON。`.jsonc`、`.code-workspace`、`jsconfig.json`、
+  `tsconfig.json` 以及 `tsconfig.app.json`、`tsconfig.base.json`、
+  `tsconfig.build.json`、`tsconfig.node.json`、`tsconfig.spec.json` 使用 JSONC。
+- 文件名按完整名称匹配。其他 `tsconfig.*.json` 或带注释的 `settings.json`
+  可手动切换到 `JSON with Comments`。插件不为 JSON5 或 JSON Lines 提供专用解析。
+- 插件不修改 EditorConfig、格式化或保存设置。JSONC 复用 JSON 高亮，但不会继承
+  JSON 的格式化命令。若要用已安装的 Biome 格式化 JSONC，可在 Winc 现有
+  `format.commands` 中单独添加 `"jsonc": "biome format --stdin-file-path={file}"`。
+
+## Schema 校验、补全与悬停
+
+在对象根部输入 `schema`，选择片段插入一个 `"$schema"` 属性；如还有其他属性，
+请自行加上分隔逗号。相对路径以文档所在目录为基准。离线使用时，请确保引用的
+Schema 及其依赖都在本地。
+
+| 片段前缀 | 目标 |
+| --- | --- |
+| `schema` | 自定义路径或 URL，默认 `./schema.json` |
+| `schema-package` | package.json |
+| `schema-tsconfig` / `schema-jsconfig` | TypeScript / JavaScript 项目配置 |
+| `schema-biome` / `schema-opencode` | Biome / OpenCode 配置 |
+| `schema-winc-plugin` | Winc 插件清单 |
+
+插件不会按文件名自动绑定 Schema，也不会改写文件。仅在目标格式允许时添加
+`$schema`。远程地址会由语言服务器访问，请只引用可信来源。网络不可用时，远程
+Schema 的诊断、补全和说明可能不可用。
+
+### 可选：按文件名自动关联
+
+若不想在项目文件里添加 `$schema`，可将以下内容合并到 Winc 的 `config.json`。
+保留原有的 `lsp` 和 `servers` 其他条目。示例由 Winc 直接发给语言服务器，
+不需要 JavaScript 适配器。请保留 `validate.enable: true`，否则已测试的
+4.10.0 版本收到设置后会关闭校验。此配置只关联 Schema，不改变文件的语言标识。
+
+```json
+{
+  "lsp": {
+    "servers": {
+      "vscode-json-language-server": {
+        "settings": {
+          "json": {
+            "validate": { "enable": true },
+            "schemas": [
+              { "fileMatch": ["package.json"], "url": "https://www.schemastore.org/package.json" },
+              { "fileMatch": ["tsconfig*.json"], "url": "https://www.schemastore.org/tsconfig.json" },
+              { "fileMatch": ["jsconfig.json"], "url": "https://www.schemastore.org/jsconfig.json" },
+              { "fileMatch": ["biome.json", "biome.jsonc"], "url": "https://biomejs.dev/schemas/latest/schema.json" },
+              { "fileMatch": ["opencode.json", "opencode.jsonc"], "url": "https://opencode.ai/config.json" }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## English
+
+Install Node.js and run the npm command above, or expose an existing standalone
+`vscode-json-language-server` on Winc's `PATH`. Restart Winc, enable the plugin
+and approve that program. VS Code is not required. User LSP commands take precedence.
+
+Use `JSON with Comments` for additional commented files. Type `schema` inside
+the root object to insert a local path or a trusted schema URL. The server fetches
+remote schemas; the plugin does not infer schemas from filenames. JSONC has its
+own formatter settings. The plugin does not install tools or change your settings.

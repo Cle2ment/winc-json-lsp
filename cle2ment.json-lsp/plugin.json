@@ -1,0 +1,45 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "id": "cle2ment.json-lsp",
+  "name": "%plugin.name%",
+  "description": "%plugin.description%",
+  "version": "0.1.0",
+  "winc": ">=0.3.601",
+  "permissions": [
+    { "kind": "process", "command": "vscode-json-language-server" }
+  ],
+  "requires": [
+    {
+      "program": "vscode-json-language-server",
+      "message": "%server.missing%",
+      "url": "https://github.com/hrsh7th/vscode-langservers-extracted"
+    }
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "jsonc",
+        "name": "JSON with Comments",
+        "extends": "json",
+        "extensions": ["jsonc", "code-workspace"],
+        "fileNames": [
+          "tsconfig.json",
+          "tsconfig.app.json",
+          "tsconfig.base.json",
+          "tsconfig.build.json",
+          "tsconfig.node.json",
+          "tsconfig.spec.json",
+          "jsconfig.json"
+        ]
+      }
+    ],
+    "languageServers": [
+      { "language": "json", "command": "vscode-json-language-server", "args": ["--stdio"] },
+      { "language": "jsonc", "command": "vscode-json-language-server", "args": ["--stdio"] }
+    ],
+    "snippets": [
+      { "language": "json", "path": "snippets/schemas.json" },
+      { "language": "jsonc", "path": "snippets/schemas.json" }
+    ]
+  }
+}

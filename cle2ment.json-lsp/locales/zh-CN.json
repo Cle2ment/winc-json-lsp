@@ -1,0 +1,5 @@
+{
+  "plugin.name": "JSON 语言支持",
+  "plugin.description": "为 JSON 和 JSONC 提供语法诊断、JSON Schema 校验、补全和悬停说明。使用独立语言服务器，无需安装 VS Code。",
+  "server.missing": "请安装 Node.js 和 vscode-langservers-extracted，并确保 Winc 能在 PATH 中找到 vscode-json-language-server。"
+}
