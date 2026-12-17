@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0
+
+- First stable release of JSON(C). The plugin ID, settings, permissions and
+  language server commands are unchanged from 0.2.2. No migration is required.
+- Include the GPL-3.0-or-later license in the installable ZIP on GitHub Releases.
+- Run ten focused tests for launcher settings, permissions, JSON and JSONC
+  diagnostics, and local Schema validation, completion and hover.
+
 ## 0.2.2
 
 - Capitalize the plugin name as `JSON(C)` in English and Simplified Chinese.
