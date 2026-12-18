@@ -2,7 +2,7 @@
 
 <p align="center"><a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a></p>
 
-JSON(C) fournit à Winc des diagnostics syntaxiques, la validation de schémas JSON, la complétion, les info-bulles et 13 extraits de code. Il utilise le `vscode-json-language-server` autonome, sans nécessiter l'installation de VS Code.
+JSON(C) ajoute à Winc les diagnostics de syntaxe, la validation des documents à l’aide de schémas JSON, la saisie semi-automatique, l’aide au survol et 13 extraits de code. Le plugin utilise le serveur autonome `vscode-json-language-server`. Il n’est pas nécessaire d’installer VS Code.
 
 [Fiche du registre des plugins](https://github.com/DEEIX-AI/winc-registry/blob/main/plugins/cle2ment.json-lsp.toml) · [Télécharger le ZIP](https://github.com/Cle2ment/winc-json-lsp/releases/latest) · [Signaler un problème](https://github.com/Cle2ment/winc-json-lsp/issues/new/choose)
 
@@ -20,15 +20,15 @@ Guides d'utilisation : [简体中文](plugins/cle2ment.json-lsp/README.zh-CN.md)
 
    Ce paquet contient plusieurs serveurs de langage et peut remplacer des versions globales existantes. Le plugin n'installe rien automatiquement à l'ouverture d'un fichier ou lors de l'enregistrement. Redémarrez Winc après avoir modifié manuellement `PATH`.
 
-Sous Windows, l'entrée `.cmd` de npm est utilisée par défaut. Si seul un `.exe` autonome est disponible, sélectionnez `Windows (.exe)` dans « Entrée du serveur de langage Windows » des paramètres du plugin ; aucune installation via npm n'est nécessaire. macOS et Linux utilisent la commande sans suffixe.
+Sous Windows, le plugin utilise par défaut le lanceur `.cmd` fourni par npm. Si vous ne disposez que d’un exécutable autonome `.exe`, sélectionnez `Windows (.exe)` dans les paramètres du plugin (option « Windows language server entry point » en anglais). Dans ce cas, aucune installation via npm n’est nécessaire. Sous macOS et Linux, la commande n’a pas d’extension.
 
 Vous pouvez également installer depuis l'adresse Git `https://github.com/Cle2ment/winc-json-lsp`. En développement, enregistrez `plugins/cle2ment.json-lsp/` comme plugin de développement et ne chargez pas simultanément la version installée.
 
-**Passer d'une commande personnalisée :** les paramètres `lsp.commands.json` et `lsp.commands.jsonc` de Winc ont priorité sur les commandes du plugin. Sauvegardez d'abord, puis supprimez uniquement les clés à confier au plugin. Ne les remplacez pas par un tableau vide, cela désactiverait le service de langage. Pour revenir en arrière, désactivez le plugin et restaurez la sauvegarde. Si l'ancienne commande associait des schémas selon le nom de fichier, lisez d'abord les instructions d'association du guide d'utilisation ci-dessus avant de basculer.
+**Remplacer des commandes personnalisées :** les paramètres `lsp.commands.json` et `lsp.commands.jsonc` de Winc ont priorité sur les commandes du plugin. Sauvegardez-les, puis supprimez uniquement les clés que vous souhaitez confier au plugin. Un tableau vide désactive le service de langage. Pour revenir en arrière, désactivez le plugin et restaurez votre sauvegarde. Si vos commandes associent des schémas aux noms de fichiers, consultez d’abord la section correspondante des guides ci-dessus.
 
 ## Vérification dans Winc
 
-Enregistrez respectivement le contenu suivant sous `demo.json` et `demo.jsonc`, et vérifiez que la langue du second est `JSON with Comments`. Seul le premier doit signaler une erreur de commentaire.
+Enregistrez le texte suivant dans `demo.json` et `demo.jsonc`. Vérifiez que Winc reconnaît le second fichier comme `JSON with Comments`. Seul le premier doit signaler une erreur liée au commentaire.
 
 ```jsonc
 {

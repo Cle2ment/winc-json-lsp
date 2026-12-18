@@ -20,7 +20,7 @@ User guides: [简体中文](plugins/cle2ment.json-lsp/README.zh-CN.md) · [Engli
 
    This package contains multiple language servers and may replace existing global versions. The plugin does not install automatically when opening or saving files. Restart Winc after manually modifying `PATH`.
 
-Windows uses npm's `.cmd` entry by default. If only a standalone `.exe` is available, select `Windows (.exe)` under "Windows language server entry" in the plugin settings; no npm installation is needed. macOS and Linux use commands without a suffix.
+On Windows, the plugin uses npm’s `.cmd` launcher by default. If you only have a standalone `.exe`, set “Windows language server entry point” to `Windows (.exe)` in the plugin settings. No npm installation is needed in that case. On macOS and Linux, the command has no extension.
 
 You can also install from the Git URL `https://github.com/Cle2ment/winc-json-lsp`. During development, register `plugins/cle2ment.json-lsp/` as a development plugin and do not load the installed version at the same time.
 
