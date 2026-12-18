@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Translate README
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - README.md
+  workflow_dispatch:
+
+concurrency:
+  group: translate-readme-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  translate:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Translate and validate with DeepSeek Flash
+        id: translate
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          if [[ -z "$DEEPSEEK_API_KEY" && "$GITHUB_EVENT_NAME" == push ]]; then
+            echo "::notice::Skipping translation until DEEPSEEK_API_KEY is configured."
+            exit 0
+          fi
+          python3 -B tools/translate.py --readme
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the README translation PR
+        if: steps.translate.outputs.ready == 'true'
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          base: master
+          branch: automation/readme-translations
+          sign-commits: true
+          add-paths: |
+            README.en.md
+            README.fr.md
+          commit-message: "i18n: sync README translations from zh-CN"
+          title: "i18n: sync README translations from zh-CN"
+          body: |
+            Generated with DeepSeek Flash from ${{ github.sha }}.
+            Review technical terms, installation instructions and Markdown before merging.

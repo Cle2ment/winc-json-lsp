@@ -125,3 +125,29 @@ jobs:
             gh release create "$TAG" "$zip" --verify-tag --title "JSON(C) $TAG" \
               --notes "在 Winc 中安装请下载 \`$zip\`，不要选择 Source code。[更新日志](https://github.com/$GH_REPO/blob/$TAG/$PLUGIN/CHANGELOG.md)"
           fi
+
+  registry:
+    needs: [build, release]
+    if: github.repository == 'Cle2ment/winc-json-lsp' && needs.release.result == 'success' && (github.event_name == 'push' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency: registry-${{ needs.build.outputs.tag }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          persist-credentials: false
+          sparse-checkout: tools
+
+      - name: Propose the released version to Winc Registry
+        env:
+          GH_TOKEN: ${{ secrets.WINC_REGISTRY_TOKEN }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::warning::Release published, but registry submission needs WINC_REGISTRY_TOKEN. See CONTRIBUTING.md."
+            exit 0
+          fi
+          python3 -B tools/update_registry.py "$TAG" "$COMMIT"

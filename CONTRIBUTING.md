@@ -39,8 +39,20 @@
 
 ## 翻译流程
 
+### 仓库首页
+
+简体中文 [README.md](README.md) 是源文。保留开头居中的语言导航和紧随其后的空行。
+根目录 `README.md` 的改动合入 `master` 后，[Translate README](.github/workflows/translate-readme.yml)
+会用 `deepseek-flash` 分别生成 [英文](README.en.md) 和 [法文](README.fr.md)，每次正常运行调用两次付费 API。
+它不会把导航和代码块交给模型翻译。两份译文都通过结构校验后，工作流才会从
+`automation/readme-translations` 创建或更新签名 PR。请审核后合并，尤其是命令、链接和权限说明。
+仅修改译文不会触发重复翻译。需要重新生成时，从 `master` 手动运行该工作流。
+不要在源文中加入私密信息。
+
+### 插件说明与界面
+
 源文件是 `plugins/cle2ment.json-lsp/` 中的 `README.zh-CN.md` 和 `locales/zh-CN.json`。
-仓库根目录的 README、更新日志和代码片段不参与翻译。请勿在源文中写入私密信息。
+此流程独立于仓库首页，不翻译更新日志或代码片段。
 
 - 新增语言：在 [目标列表](tools/translation_targets.json) 中加入语言标签，例如 `"ja-JP"`，不要添加源语言 `zh-CN`。请先确认 Winc 支持该界面语言。移除标签只停止更新，不删除已有文件。
 - 两份源文件中任一文件或目标列表推送到 `master` 后，[Translate plugin](.github/workflows/translate.yml) 会为每个目标语言调用一次 `deepseek-flash`（临时故障或空响应时最多尝试三次）。这是付费请求。也可以在 GitHub Actions 中选择该工作流，在 `master` 手动运行。
@@ -48,7 +60,7 @@
 - 自动化只创建或更新 `automation/plugin-translations` 到 `master` 的 PR，不自动合并。下次运行会重新生成全部目标语言，请在合并前校对术语、权限提示和示例。只改译文不会再次触发翻译。
 - 新增或删除清单文案键时，已有语言必须同时补齐或删除对应键才能通过 CI。可以在已安全配置环境变量的本机运行 `python -B tools/translate.py` 预生成译文（会调用付费 API 并覆盖目标文件），或先手动同步键。
 
-**维护者首次启用：** 在 GitHub 仓库 Settings → Secrets and variables → Actions 添加
+**两套翻译工作流共用配置：** 在 GitHub 仓库 Settings → Secrets and variables → Actions 添加
 `DEEPSEEK_API_KEY` 仓库密钥，在 Settings → Actions → General → Workflow permissions
 允许 GitHub Actions 创建拉取请求。密钥只传给翻译步骤；缺少密钥时自动运行会提示并跳过，手动运行会报错。
 普通 PR 和发布检查只运行离线模拟测试，不使用密钥。单独运行翻译测试：
@@ -56,6 +68,33 @@
 ```sh
 python -B -m unittest discover -s tests -p test_translate.py
 ```
+
+## 自动更新 Winc 插件市场
+
+[发布工作流](.github/workflows/release.yml)的 `registry` 任务只在正式版 ZIP 发布成功后运行。
+它从官方 `DEEIX-AI/winc-registry` 的 `main` 创建版本分支到 `Cle2ment/winc-registry`，
+仅更新 `plugins/cle2ment.json-lsp.toml` 中的 `version` 和 `commit`，并向官方 `main` 提交 PR。
+以官方审核和索引发布为准。不要手动修改 `index.json`，也不要删除用于提交更新的 Fork。
+
+**首次配置：** 仓库自带的 `GITHUB_TOKEN` 不能跨仓库提交。使用拥有上述 Fork 的账号，
+创建有到期日、仅勾选 `public_repo` 的 [GitHub classic PAT](https://github.com/settings/tokens/new)。
+此权限可写该账号有权写入的其他公开仓库，不能限制到这一个 Fork。不要选择整个 `repo` 或 `workflow`。
+在**插件源码仓库**的 [Actions secrets](https://github.com/Cle2ment/winc-json-lsp/settings/secrets/actions)
+中新增 `WINC_REGISTRY_TOKEN`，不要把令牌写进代码、日志或聊天。只为受信任的 `master` 提交打发布标签。
+没有令牌时，工作流会警告并跳过提交，不影响已发布的 ZIP。
+
+**重试：** 从 `master` 手动运行 **Winc plugin**，填写已发布的标签。若只有 `registry` 失败，
+也可重跑失败的任务。相同版本已收录、市场版本更高或该版本分支已提交过 PR 时不会重复创建；
+被关闭的 PR 请先查看官方反馈。注册来源、状态或同版本 SHA 异常时需人工核对。
+
+本地预览需要 Python 3.11+ 和已登录的 GitHub CLI。以下 PowerShell 示例只读取 GitHub，不创建分支或 PR：
+
+```powershell
+$tag = 'v1.1.1'
+python -B tools/update_registry.py $tag (git rev-parse "$tag^{}") --dry-run
+```
+
+在 Python 3.11+ 下运行完整测试以覆盖 Registry 自动化。旧版 Python 仍可运行插件和翻译测试。
 
 ## 提交 PR
 
