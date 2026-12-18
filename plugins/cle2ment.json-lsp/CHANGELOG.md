@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+- Offer a confirmed, local npm installation of vscode-langservers-extracted
+  4.10.0 on Winc 0.3.798+. Only the pinned npm invocation is requested.
+- Keep the plugin ID, launcher choice and file associations.
+- Add Traditional Chinese translations and localized plugin guides.
+- Add Prettier, nodemon and Renovate schema shortcuts, plus complete
+  package.json, tsconfig.json and JSON Schema templates.
+- Adopt the Registry v1 layout and manifest. Package the ZIP only in release CI.
+
 ## 1.0.0
 
 - First stable release of JSON(C). The plugin ID, settings, permissions and

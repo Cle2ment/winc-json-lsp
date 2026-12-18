@@ -6,7 +6,7 @@
   "id": "cle2ment.json-lsp",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "winc": ">=0.3.798",
   "permissions": [
     { "kind": "process", "command": "vscode-json-language-server" },

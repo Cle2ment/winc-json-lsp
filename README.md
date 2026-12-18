@@ -1,8 +1,7 @@
 # JSON(C) · Winc 的 JSON / JSONC 语言支持
 
-`cle2ment.json-lsp` 为 Winc 0.3.601 及以上版本声明 JSON 和 JSONC 语言服务。
-插件只包含清单、翻译、代码片段和说明。它调用本机的 `vscode-json-language-server`，
-不依赖 VS Code，也不会自动下载程序。
+JSON(C) 为 Winc 提供 JSON 和 JSONC 诊断、Schema 校验、补全、悬停和 13 个代码片段。
+插件使用独立的 `vscode-json-language-server`，无需 VS Code。详见[使用指南](plugins/cle2ment.json-lsp/README.zh-CN.md)。
 
 [下载 ZIP](https://github.com/Cle2ment/winc-json-lsp/releases/latest) ·
 [提交 Issue](https://github.com/Cle2ment/winc-json-lsp/issues/new/choose) ·
@@ -10,46 +9,34 @@
 
 ## 安装
 
-1. 已有语言服务器时不必重复安装。插件从语言服务器根目录开始，逐级向上查找
-   `node_modules/.bin`，再查找 Winc 的 `PATH`。若两处都没有，可安装 Node.js 后执行：
+1. 使用 Winc 0.3.798 或更高版本。从 [GitHub Releases](https://github.com/Cle2ment/winc-json-lsp/releases/latest) 下载 `cle2ment.json-lsp-<版本>.zip`（不是 `Source code`），在「设置 → 插件 → 添加插件」中选择 ZIP 压缩包。
+2. 启用插件，核对并批准对应的程序权限。Winc 从服务器根目录逐级向上查找 `node_modules/.bin`，再查找 `PATH`。仅批准可信项目中的程序。
+3. **已有服务器可跳过此步。** 本地缺少服务器时可点击「安装」。先安装 Node.js 和 npm，再确认全局安装。Winc 会在安装成功后重新查找服务器。远程项目或不希望授予插件 npm 权限的用户，可自行在目标主机运行：
 
    ```sh
-   npm install --global vscode-langservers-extracted@4.10.0
+   npm install --global --ignore-scripts --no-audit --no-fund vscode-langservers-extracted@4.10.0
    ```
 
-2. 修改 `PATH` 后完全退出并重新启动 Winc。打开「设置 → 插件 → 社区插件」，
-   刷新后搜索 `winc-json-lsp`，选择 `Cle2ment/winc-json-lsp`，安装 `cle2ment.json-lsp`。
-   如果列表中未显示，使用「添加插件 → 从 Git 地址安装」，输入：
+   该包包含多个语言服务器，可能替换已有的全局版本。插件不会在打开文件或保存时自动安装。
+   手动修改 `PATH` 后请重启 Winc。
 
-   ```text
-   https://github.com/Cle2ment/winc-json-lsp
-   ```
+Windows 默认使用 npm 的 `.cmd` 入口。只有独立 `.exe` 时，在插件设置的「Windows 语言服务器入口」选择 `Windows (.exe)`，不使用 npm 安装。macOS 和 Linux 使用无后缀命令。
 
-3. 启用插件，核对并批准 JSON 语言服务器的运行权限。若 Winc 询问是否运行项目内的
-   程序，请先确认项目可信。插件不申请通用进程权限。
-
-**Windows 从 0.1.0 升级：** 旧版的无后缀命令会被 Winc 解析成 `.exe`，
-即使终端能找到 npm 的 `.cmd` 也可能无法启动。从 0.2.0 起默认使用 `.cmd`，升级后请批准
-新增的 `vscode-json-language-server.cmd` 权限。若仅有同名 `.exe`，在插件设置的
-「Windows 语言服务器入口」选择 `Windows (.exe)`。macOS 和 Linux 仍使用无后缀命令。
-
-离线安装：从 [最新 Release](https://github.com/Cle2ment/winc-json-lsp/releases/latest)
-下载 `cle2ment.json-lsp-<版本>.zip`（不是 GitHub 自动生成的 `Source code`），
-然后通过「添加插件 → 选择 ZIP 压缩包」安装。
-开发调试时，直接登记 `cle2ment.json-lsp/` 为开发插件，不要同时加载两份。
+也可以从 Git 地址 `https://github.com/Cle2ment/winc-json-lsp` 安装插件。
+开发时登记 `plugins/cle2ment.json-lsp/` 为开发插件，不要同时加载已安装版。
+本仓库按 [Winc Registry 规范](https://github.com/DEEIX-AI/winc-registry/blob/main/docs/plugins/README.zh-CN.md) 组织；GitHub Release 与插件目录收录是独立流程。
 
 **从自定义命令切换：** 用户的 `lsp.commands.json` 和 `lsp.commands.jsonc`
 优先于对应的插件命令。先备份，再仅移除要交给插件的键。不要用空数组代替删除，
 它表示禁用语言服务。要回退，禁用插件并恢复备份。若旧命令负责按文件名关联
-Schema，切换前请先阅读[关联方式和限制](https://github.com/Cle2ment/winc-json-lsp/blob/HEAD/cle2ment.json-lsp/OVERVIEW.md)。
+Schema，切换前请先阅读[关联方式和限制](plugins/cle2ment.json-lsp/README.zh-CN.md)。
 
 ### Installation in English
 
-Use an existing server in `node_modules/.bin` or on Winc's `PATH`, or install
-Node.js and run the npm command above. Restart Winc after changing `PATH`.
-Search Community Plugins for `winc-json-lsp`, or install from the Git URL above.
-Enable `cle2ment.json-lsp` and approve the server. Windows defaults to npm's `.cmd`;
-choose `.exe` in plugin settings if needed. Only approve project tools you trust.
+For Winc 0.3.798+, add the release ZIP under Settings → Plugins. If the server is missing,
+use the confirmed npm installer on a local machine or run the command above.
+See the [English guide](plugins/cle2ment.json-lsp/README.md) or
+[繁體中文說明](plugins/cle2ment.json-lsp/README.zh-Hant.md).
 
 ## 在 Winc 中验证
 
@@ -75,17 +62,16 @@ choose `.exe` in plugin settings if needed. Only approve project tools you trust
 
 ## 本地检查
 
-从仓库根目录执行。离线测试需要 Python 3.9+ 和在 `PATH` 中的默认语言服务器
-（Windows 使用 `.cmd`）。测试核对各平台的启动声明，再直接验证 stdio 协议；
-它不会自动执行项目内的程序，也不代替 Winc 界面的加载和权限测试。
+需要 Winc 0.3.798 或更高版本、Python 3.9+ 和 `PATH` 中的默认语言服务器（Windows 为 `.cmd`）。
+从仓库根目录运行以下检查，不生成安装包：
 
 ```sh
-winc plugin check cle2ment.json-lsp
-python -B tests/test_json_language_server.py
+winc plugin check plugins/cle2ment.json-lsp
+python -B -m unittest discover -s tests
 ```
 
-Windows 上如 `winc` 启动器未显示检查结果，可在 PowerShell 中直接调用
-`& "$env:LOCALAPPDATA\Programs\winc\winc.exe" plugin check cle2ment.json-lsp`。
+测试直接验证清单、片段、翻译和 stdio 协议，不会执行安装命令，也不替代 Winc 的界面和权限测试。
+Windows 上如 `winc` 未显示结果，可在 PowerShell 中使用 `& "$env:LOCALAPPDATA\Programs\winc\winc.exe"` 代替 `winc`。
 
 ## 参与贡献
 
@@ -96,17 +82,17 @@ Windows 上如 `winc` 启动器未显示检查结果，可在 PowerShell 中直�
 ## 发布
 
 Pull Request 和 `master` 分支推送会运行 Winc 检查和语言服务测试，不发布安装包。
-发版时更新 `cle2ment.json-lsp/plugin.json` 的 `version` 和 `CHANGELOG.md`，提交后
-推送同版本的标签（例如清单版本 `0.2.3` 对应 `v0.2.3`）。
+发版时更新 `plugins/cle2ment.json-lsp/plugin.json` 的 `version` 和 `CHANGELOG.md`，提交后
+推送同版本的标签（例如清单版本 `1.1.0` 对应 `v1.1.0`）。
 
 ```sh
-git tag -a v0.2.3 -m "JSON(C) 0.2.3"
-git push --atomic origin master refs/tags/v0.2.3
+git tag -a v1.1.0 -m "JSON(C) 1.1.0"
+git push --atomic origin master refs/tags/v1.1.0
 ```
 
 [GitHub Actions](https://github.com/Cle2ment/winc-json-lsp/actions/workflows/release.yml)
 核对标签与清单版本，检查和测试通过后，在运行器临时目录打包并将 ZIP 附到对应的
-GitHub Release。无需在本地生成或提交 ZIP。补发已有标签时，从 `master` 手动运行
+GitHub Release。不要在仓库根目录生成或存放 ZIP。补发使用当前目录结构的已有标签时，从 `master` 手动运行
 工作流并填写标签名；工作流使用该标签下的源码，不覆盖已有同名附件。
 
 ## 许可证
