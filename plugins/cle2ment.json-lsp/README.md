@@ -20,13 +20,13 @@ This command globally installs a package containing multiple language servers, m
 | Windows (npm) | `vscode-json-language-server.cmd` |
 | macOS / Linux | `vscode-json-language-server` |
 
-On Windows, if only `vscode-json-language-server.exe` is installed, select `Windows (.exe)` in the plugin setting "Windows
-language server entry point". The standalone entry point must be provided separately; the two entry points do not fall back to each other. You can use
+If you only have `vscode-json-language-server.exe`, set “Windows language server entry point” to `Windows (.exe)`.
+You must provide the standalone executable yourself. Winc does not switch between the two launchers automatically. Use
 `where.exe vscode-json-language-server.cmd` to check whether the default entry point is in `PATH`;
 for a project-installed program, check `node_modules/.bin`.
 
-The plugin does not require VS Code and does not execute arbitrary custom paths. Existing `lsp.commands.json` or
-`lsp.commands.jsonc` files override the corresponding plugin commands. If syntax diagnostics work but completion for specific properties does not,
+The plugin does not require VS Code and does not execute arbitrary custom paths. The Winc settings `lsp.commands.json` and
+`lsp.commands.jsonc` override the corresponding plugin commands. If syntax diagnostics work but completion for specific properties does not,
 check the Schema associations below.
 
 ## Language detection and formatting

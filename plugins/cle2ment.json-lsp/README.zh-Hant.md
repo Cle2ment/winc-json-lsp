@@ -20,13 +20,13 @@ npm install --global --ignore-scripts --no-audit --no-fund vscode-langservers-ex
 | Windows（npm） | `vscode-json-language-server.cmd` |
 | macOS / Linux | `vscode-json-language-server` |
 
-Windows 若僅安裝了 `vscode-json-language-server.exe`，請在外掛設定的「Windows
-語言伺服器入口」選擇 `Windows (.exe)`。獨立入口需自行提供，兩種入口不會互相回退。可用
+Windows 若僅安裝了 `vscode-json-language-server.exe`，請在外掛設定的「Windows 語言伺服器入口」選擇 `Windows (.exe)`。
+獨立執行檔需自行提供，兩種啟動方式不會自動切換。可用
 `where.exe vscode-json-language-server.cmd` 檢查預設入口是否在 `PATH` 中；
 專案安裝的程式則請檢查 `node_modules/.bin`。
 
-外掛不需要 VS Code，不執行任意自訂路徑。已有的 `lsp.commands.json` 或
-`lsp.commands.jsonc` 會覆蓋相應的外掛命令。若語法診斷生效但沒有特定屬性的補全，
+外掛不需要 VS Code，不執行任意自訂路徑。Winc 的 `lsp.commands.json` 和
+`lsp.commands.jsonc` 設定會覆蓋相應的外掛命令。若語法診斷生效但沒有特定屬性的補全，
 請檢查下方的 Schema 關聯。
 
 ## 語言識別與格式化
