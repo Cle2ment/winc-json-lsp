@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- Clarify Windows launcher settings and npm installation prompts in English
+  and Traditional Chinese.
+- Update both translated guides with formatting instructions and an example
+  that associates JSON Schemas with file names.
+
 ## 1.1.0
 
 - Offer a confirmed, local npm installation of vscode-langservers-extracted
