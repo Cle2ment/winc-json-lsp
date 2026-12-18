@@ -77,6 +77,44 @@ class RequestTranslationTests(unittest.TestCase):
         self.response.read.assert_not_called()
         self.sleep.assert_not_called()
 
+    def test_readme_request_masks_and_restores_indented_code(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "README.md"
+            body = "# 标题\n\n1. 安装\n\n   ```sh\n   echo 安装\n   ```\n"
+            source.write_text(translate.README_HEADER + body, encoding="utf-8")
+
+            def read_completion():
+                payload = json.loads(self.connection.request.call_args.args[2])
+                prompt = payload["messages"][0]["content"]
+                self.assertIn(
+                    "en-US" if self.response.read.call_count == 1 else "fr-FR", prompt
+                )
+                self.assertNotIn("locales", prompt)
+                request = json.loads(payload["messages"][1]["content"])
+                self.assertEqual(
+                    request, {"readme": "# 标题\n\n1. 安装\n\n@@CODE_0@@\n"}
+                )
+                return self.completion(json.dumps(request))
+
+            self.response.read.side_effect = read_completion
+            translate.translate_readme(root, translate.request_translation)
+
+            for name in ("README.en.md", "README.fr.md"):
+                self.assertEqual(
+                    (root / name).read_text(encoding="utf-8"),
+                    translate.README_HEADER + body,
+                )
+
+    def test_readme_request_rejects_marker_moved_into_prose(self):
+        self.response.read.return_value = self.completion(
+            json.dumps({"readme": "# Title\n\nRun @@CODE_0@@\n"})
+        )
+        with self.assertRaisesRegex(ValueError, "marker is not on its own line"):
+            translate.request_translation(
+                "en-US", {"readme": "# 标题\n\n   ```sh\n   echo 安装\n   ```\n"}
+            )
+
 
 class TranslateTests(unittest.TestCase):
     def setUp(self):
@@ -195,3 +233,114 @@ class TranslateTests(unittest.TestCase):
                 path.write_text(json.dumps(targets), encoding="utf-8")
                 with self.assertRaises(ValueError):
                     translate.load_targets(path)
+
+
+class TranslateReadmeTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.header = (
+            '<p align="center"><a href="README.md">简体中文</a> · '
+            '<a href="README.en.md">English</a> · <a href="README.fr.md">Français</a></p>\n\n'
+        )
+        self.body = (
+            "# JSON(C)\n\n## 指南\n\n"
+            "1. 阅读[指南](docs/guide.md)，再使用 `demo.json`。\n\n"
+            "   ```sh\n   echo example\n   ```\n"
+        )
+        self.source = self.root / "README.md"
+        self.source.write_text(self.header + self.body, encoding="utf-8")
+
+    def test_readme_targets_keep_header_and_sources(self):
+        plugin = self.root / "plugins" / "cle2ment.json-lsp" / "locales" / "zh-CN.json"
+        plugin.parent.mkdir(parents=True)
+        plugin.write_bytes(b"{}\n")
+        translated = {"en-US": "Guide", "fr-FR": "Documentation"}
+
+        def request(locale, source):
+            self.assertEqual(source, {"readme": self.body})
+            return json.dumps({"readme": self.body.replace("指南", translated[locale])})
+
+        mock_request = mock.Mock(side_effect=request)
+        translate.translate_readme(self.root, mock_request)
+
+        self.assertEqual(
+            [call.args[0] for call in mock_request.call_args_list], ["en-US", "fr-FR"]
+        )
+        self.assertEqual(
+            set(self.root.iterdir()),
+            {
+                self.source,
+                self.root / "README.en.md",
+                self.root / "README.fr.md",
+                self.root / "plugins",
+            },
+        )
+        for name, locale in (("README.en.md", "en-US"), ("README.fr.md", "fr-FR")):
+            self.assertEqual(
+                (self.root / name).read_text(encoding="utf-8"),
+                self.header + self.body.replace("指南", translated[locale]),
+            )
+        self.assertEqual(
+            self.source.read_text(encoding="utf-8"), self.header + self.body
+        )
+        self.assertEqual(tuple(plugin.parent.iterdir()), (plugin,))
+        self.assertEqual(plugin.read_bytes(), b"{}\n")
+
+    def test_rejects_bad_source_header_before_request(self):
+        self.source.write_text(
+            self.header.rstrip() + "\n" + self.body, encoding="utf-8"
+        )
+        request = mock.Mock()
+        with self.assertRaisesRegex(ValueError, "language header"):
+            translate.translate_readme(self.root, request)
+        request.assert_not_called()
+
+    def test_invalid_second_translation_does_not_write_either_target(self):
+        english, french = (
+            self.root / name for name in ("README.en.md", "README.fr.md")
+        )
+        english.write_bytes(b"old English\n")
+        french.write_bytes(b"old French\n")
+        valid = self.body.replace("指南", "Guide")
+        for invalid in (
+            {"readme": valid, "locales": {}},
+            {"readme": valid.replace("## Guide", "### Guide")},
+            {"readme": valid.replace("   ```", "```")},
+            {"readme": valid.replace("echo example", "echo other")},
+            {"readme": valid.replace("`demo.json`", "`other.json`")},
+            {"readme": valid.replace("docs/guide.md", "docs/other.md")},
+            {"readme": valid.replace("[Guide]", "![Guide]")},
+            {"readme": valid + '\n<a href="other.md">Other</a>\n'},
+            {"readme": valid + '\n<img src="other.png">\n'},
+            {"readme": valid + "\n@@CODE_1@@\n"},
+        ):
+            with self.subTest(invalid=invalid):
+                request = mock.Mock(
+                    side_effect=[json.dumps({"readme": valid}), json.dumps(invalid)]
+                )
+                with self.assertRaises(ValueError):
+                    translate.translate_readme(self.root, request)
+                self.assertEqual(request.call_count, 2)
+                self.assertEqual(english.read_bytes(), b"old English\n")
+                self.assertEqual(french.read_bytes(), b"old French\n")
+
+    def test_cli_dispatches_plugin_by_default_and_readme_on_flag(self):
+        self.addCleanup(mock.patch.stopall)
+        mock.patch.dict(translate.os.environ, {"DEEPSEEK_API_KEY": "fake-key"}).start()
+        targets = mock.patch.object(
+            translate, "load_targets", return_value=["en-US"]
+        ).start()
+        plugin = mock.patch.object(translate, "translate").start()
+        readme = mock.patch.object(translate, "translate_readme").start()
+        translate.main(["--readme"])
+        readme.assert_called_once_with(translate.ROOT, translate.request_translation)
+        targets.assert_not_called()
+        plugin.assert_not_called()
+
+        translate.main([])
+        targets.assert_called_once_with(translate.TARGETS)
+        plugin.assert_called_once_with(
+            translate.PLUGIN, ["en-US"], translate.request_translation
+        )
