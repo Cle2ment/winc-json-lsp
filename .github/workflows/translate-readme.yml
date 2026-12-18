@@ -21,8 +21,16 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
-      pull-requests: write
     steps:
+      - name: Check publishing credentials before requesting translations
+        env:
+          HAS_PAT: ${{ secrets.TRANSLATION_PAT != '' }}
+        run: |
+          if [[ "$HAS_PAT" != true ]]; then
+            echo "::error::Configure the TRANSLATION_PAT Actions secret. See CONTRIBUTING.md."
+            exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -39,18 +47,9 @@ jobs:
           python3 -B tools/translate.py --readme
           echo "ready=true" >> "$GITHUB_OUTPUT"
 
-      - name: Open or update the README translation PR
+      - name: Sign translations and publish the PR
         if: steps.translate.outputs.ready == 'true'
-        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
-        with:
-          base: master
-          branch: automation/readme-translations
-          sign-commits: true
-          add-paths: |
-            README.en.md
-            README.fr.md
-          commit-message: "i18n: sync README translations from zh-CN"
-          title: "i18n: sync README translations from zh-CN"
-          body: |
-            Generated with DeepSeek Flash from ${{ github.sha }}.
-            Review technical terms, installation instructions and Markdown before merging.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRANSLATION_PAT: ${{ secrets.TRANSLATION_PAT }}
+        run: python3 -B -m tools.publish_translations readme
