@@ -1,9 +1,9 @@
 {
   "plugin.name": "JSON(C)",
-  "plugin.description": "Syntax diagnostics, JSON Schema validation, completions and hover for JSON and JSONC. Uses a standalone language server without VS Code.",
-  "windowsServer.title": "Windows language server launcher",
-  "windowsServer.description": "Use .cmd for npm or .exe for a standalone executable. Winc checks project node_modules/.bin before PATH.",
-  "server.missing": "Check node_modules/.bin and PATH. For npm, install Node.js first. On Windows choose .cmd for npm or supply the selected .exe yourself.",
-  "install.title": "Install JSON language server globally with npm",
-  "install.confirm": "Use npm to install vscode-langservers-extracted@4.10.0 globally? This downloads a bundle of language servers and may replace an existing global version. Package scripts are disabled."
+  "plugin.description": "Provides syntax diagnostics, JSON Schema validation, completion, and hover documentation for JSON and JSONC. Uses a standalone language server; no VS Code installation required.",
+  "windowsServer.title": "Windows language server entry point",
+  "windowsServer.description": "For npm installations, select .cmd; select .exe only when a standalone .exe is available. Searches the project's node_modules/.bin first, then PATH.",
+  "server.missing": "Check the project's node_modules/.bin and PATH. Using npm requires Node.js to be installed first. On Windows, npm corresponds to .cmd; when selecting .exe, you must provide the executable yourself.",
+  "install.title": "Install the JSON language server globally with npm",
+  "install.confirm": "Install vscode-langservers-extracted@4.10.0 globally with npm? This will download a package containing multiple language servers and may replace an existing global version. The package's install scripts will not be run."
 }

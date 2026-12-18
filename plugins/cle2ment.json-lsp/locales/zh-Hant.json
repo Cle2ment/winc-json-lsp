@@ -1,9 +1,9 @@
 {
   "plugin.name": "JSON(C)",
-  "plugin.description": "為 JSON 和 JSONC 提供語法診斷、JSON Schema 驗證、自動完成與懸停說明。使用獨立的語言伺服器，無須安裝 VS Code。",
-  "windowsServer.title": "Windows 語言伺服器啟動方式",
-  "windowsServer.description": "透過 npm 安裝時請選 .cmd；只有獨立執行檔時請選 .exe。Winc 會先搜尋專案的 node_modules/.bin，再搜尋 PATH。",
-  "server.missing": "請檢查專案的 node_modules/.bin 和 PATH。使用 npm 前請先安裝 Node.js。Windows 下 npm 對應 .cmd，選取 .exe 時需自行提供執行檔。",
-  "install.title": "使用 npm 全域安裝 JSON 語言伺服器",
-  "install.confirm": "要使用 npm 全域安裝 vscode-langservers-extracted@4.10.0 嗎？這會下載包含多個語言伺服器的套件，可能取代現有的全域版本。系統不會執行套件的安裝指令碼。"
+  "plugin.description": "為 JSON 和 JSONC 提供語法診斷、JSON Schema 驗證、補全和懸停說明。使用獨立語言伺服器，無需安裝 VS Code。",
+  "windowsServer.title": "Windows 語言伺服器入口",
+  "windowsServer.description": "npm 安裝請選擇 .cmd；只有獨立的 .exe 時請選擇 .exe。優先查找專案的 node_modules/.bin，然後查找 PATH。",
+  "server.missing": "請檢查專案的 node_modules/.bin 和 PATH。使用 npm 需先安裝 Node.js。Windows 下 npm 對應 .cmd，選擇 .exe 時需自行提供可執行檔。",
+  "install.title": "用 npm 全域安裝 JSON 語言伺服器",
+  "install.confirm": "用 npm 全域安裝 vscode-langservers-extracted@4.10.0？這將下載包含多個語言伺服器的套件，可能替換已有的全域版本。不會執行套件的安裝腳本。"
 }
