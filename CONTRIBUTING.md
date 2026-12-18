@@ -41,7 +41,8 @@
 
 ### 仓库首页
 
-简体中文 [README.md](README.md) 是源文。保留开头居中的语言导航和紧随其后的空行。
+简体中文 [README.md](README.md) 是源文。开头依次为一级标题、空行、居中的语言导航、空行、正文。
+英文和法文的导航会自动放在各自的译文标题下方。
 根目录 `README.md` 的改动合入 `master` 后，[Translate README](.github/workflows/translate-readme.yml)
 会用 `deepseek-flash` 分别生成 [英文](README.en.md) 和 [法文](README.fr.md)，每次正常运行调用两次付费 API。
 它不会把导航和代码块交给模型翻译。两份译文都通过结构校验后，工作流才会从
@@ -60,13 +61,24 @@
 - 自动化只创建或更新 `automation/plugin-translations` 到 `master` 的 PR，不自动合并。下次运行会重新生成全部目标语言，请在合并前校对术语、权限提示和示例。只改译文不会再次触发翻译。
 - 新增或删除清单文案键时，已有语言必须同时补齐或删除对应键才能通过 CI。可以在已安全配置环境变量的本机运行 `python -B tools/translate.py` 预生成译文（会调用付费 API 并覆盖目标文件），或先手动同步键。
 
-**两套翻译工作流共用配置：** 在 GitHub 仓库 Settings → Secrets and variables → Actions 添加
-`DEEPSEEK_API_KEY` 仓库密钥，在 Settings → Actions → General → Workflow permissions
-允许 GitHub Actions 创建拉取请求。密钥只传给翻译步骤；缺少密钥时自动运行会提示并跳过，手动运行会报错。
-普通 PR 和发布检查只运行离线模拟测试，不使用密钥。单独运行翻译测试：
+### 翻译工作流授权
+
+两套工作流共用以下 [Actions 仓库密钥](https://github.com/Cle2ment/winc-json-lsp/settings/secrets/actions)：
+
+- `DEEPSEEK_API_KEY` 只传给翻译步骤。缺少时自动运行会提示并跳过，手动运行会报错。
+- `TRANSLATION_PAT` 用于发布译文。由对本仓库有写权限的账号[创建 Fine-grained PAT](https://github.com/settings/personal-access-tokens/new?name=Winc+translations&target_name=Cle2ment&contents=write&pull_requests=write)。
+  选择 **Only select repositories**，仅选 `Cle2ment/winc-json-lsp`。将 **Contents** 和 **Pull requests**
+  设为 **Read and write**，其余保留默认。设置有效期并在到期前更新密钥。
+  不需要 Actions 或 Workflows 写权限，不要复用跨仓库的 `WINC_REGISTRY_TOKEN`。
+
+工作流在付费请求前检查翻译 PAT 是否已配置。提交由 GitHub Actions 机器人签名，
+只有签名通过后才用 PAT 创建或刷新专用翻译分支和 PR，让新建 PR 和后续推送都能触发 `build`。
+请勿在自动化分支上保留手工提交，重新生成译文时会覆盖这些提交。翻译仍需人工审核合并。
+普通 PR 不会获取翻译密钥。单独运行翻译测试：
 
 ```sh
 python -B -m unittest discover -s tests -p test_translate.py
+python -B -m unittest discover -s tests -p test_publish_translations.py
 ```
 
 ## 自动更新 Winc 插件市场
