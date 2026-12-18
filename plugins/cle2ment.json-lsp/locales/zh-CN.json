@@ -3,5 +3,7 @@
   "plugin.description": "为 JSON 和 JSONC 提供语法诊断、JSON Schema 校验、补全和悬停说明。使用独立语言服务器，无需安装 VS Code。",
   "windowsServer.title": "Windows 语言服务器入口",
   "windowsServer.description": "npm 安装请选择 .cmd；只有独立的 .exe 时请选择 .exe。优先查找项目的 node_modules/.bin，然后查找 PATH。",
-  "server.missing": "请安装 Node.js 和 vscode-langservers-extracted，确认项目的 node_modules/.bin 或 PATH 中有对应入口。Windows 默认使用 .cmd。"
+  "server.missing": "请检查项目的 node_modules/.bin 和 PATH。使用 npm 需先安装 Node.js。Windows 下 npm 对应 .cmd，选择 .exe 时需自行提供可执行文件。",
+  "install.title": "用 npm 全局安装 JSON 语言服务器",
+  "install.confirm": "用 npm 全局安装 vscode-langservers-extracted@4.10.0？这将下载包含多个语言服务器的包，可能替换已有的全局版本。不会运行包的安装脚本。"
 }

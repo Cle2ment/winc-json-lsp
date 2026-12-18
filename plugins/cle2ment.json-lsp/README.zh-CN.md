@@ -2,15 +2,18 @@
 
 ## 准备语言服务器
 
-需要 Winc 0.3.601 或更高版本。已有 `vscode-json-language-server` 则无需重复安装。
+已有 `vscode-json-language-server` 则无需重复安装。
 Winc 从语言服务器根目录开始，逐级向上查找 `node_modules/.bin`，找不到时才使用
-`PATH`。仅批准来自可信项目的程序。若两处都没有该服务器，可安装 Node.js 后执行：
+`PATH`。仅批准来自可信项目的程序。若缺少服务器，先安装 Node.js 和 npm。
+
+需要 Winc 0.3.798 或更高版本。本地缺少服务器时可点击「安装」，确认后才会调用 npm。安装成功后 Winc 会重新查找服务器。
+使用远程项目或希望手动安装时，可在目标主机运行：
 
 ```sh
-npm install --global vscode-langservers-extracted@4.10.0
+npm install --global --ignore-scripts --no-audit --no-fund vscode-langservers-extracted@4.10.0
 ```
 
-修改 `PATH` 后请重启 Winc。启用插件并批准对应的程序权限，升级时也请检查新权限。
+该命令全局安装含多个语言服务器的包，可能替换已有版本，不执行包的安装脚本。手动修改 `PATH` 后请重启 Winc。启用插件并批准对应的程序权限，升级时也请检查新权限。
 
 | 运行环境 | 默认入口 |
 | --- | --- |
@@ -18,7 +21,7 @@ npm install --global vscode-langservers-extracted@4.10.0
 | macOS / Linux | `vscode-json-language-server` |
 
 Windows 若仅安装了 `vscode-json-language-server.exe`，请在插件设置的「Windows
-语言服务器入口」选择 `Windows (.exe)`。两种入口不会互相回退。可用
+语言服务器入口」选择 `Windows (.exe)`。独立入口需自行提供，两种入口不会互相回退。可用
 `where.exe vscode-json-language-server.cmd` 检查默认入口是否在 `PATH` 中；
 项目安装的程序则请检查 `node_modules/.bin`。
 
@@ -40,7 +43,7 @@ Windows 若仅安装了 `vscode-json-language-server.exe`，请在插件设置�
 ## Schema 校验、补全与悬停
 
 在对象根部输入 `schema`，选择片段插入一个 `"$schema"` 属性；如还有其他属性，
-请自行加上分隔逗号。相对路径以文档所在目录为基准。离线使用时，请确保引用的
+请自行加上分隔逗号。Winc 0.3.798 及以上可在完整输入唯一前缀后按 Tab 展开。`json-` 开头的模板请在空文档使用。相对路径以文档所在目录为基准。离线使用时，请确保引用的
 Schema 及其依赖都在本地。
 
 | 片段前缀 | 目标 |
@@ -50,6 +53,8 @@ Schema 及其依赖都在本地。
 | `schema-tsconfig` / `schema-jsconfig` | TypeScript / JavaScript 项目配置 |
 | `schema-biome` / `schema-opencode` | Biome / OpenCode 配置 |
 | `schema-winc-plugin` | Winc 插件清单 |
+| `schema-prettier` / `schema-nodemon` / `schema-renovate` | Prettier、nodemon 和 Renovate 配置 |
+| `json-package` / `json-tsconfig` / `json-schema` | 完整的 package.json、tsconfig.json 或 JSON Schema 模板 |
 
 插件不会按文件名自动绑定 Schema，也不会改写文件。仅在目标格式允许时添加
 `$schema`。远程地址会由语言服务器访问，请只引用可信来源。网络不可用时，远程
@@ -84,19 +89,6 @@ Schema 的诊断、补全和说明可能不可用。
   }
 }
 ```
-
-## English
-
-Winc checks `node_modules/.bin` from the server root upwards, then `PATH`. If needed,
-install Node.js and run the npm command above. Windows defaults to the npm `.cmd`
-launcher; select `.exe` in plugin settings for a standalone executable. Approve the
-selected launcher and only trust project tools you recognize. User LSP commands
-take precedence. VS Code is not required.
-
-Use `JSON with Comments` for additional commented files. Type `schema` inside
-the root object to insert a local path or a trusted schema URL. The server fetches
-remote schemas; the plugin does not infer schemas from filenames. JSONC has its
-own formatter settings. The plugin does not install tools or change your settings.
 
 ## 许可证 · License
 

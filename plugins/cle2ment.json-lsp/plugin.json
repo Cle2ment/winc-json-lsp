@@ -1,13 +1,26 @@
 {
   "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "license": "GPL-3.0-or-later",
   "id": "cle2ment.json-lsp",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
   "version": "1.0.0",
-  "winc": ">=0.3.601",
+  "winc": ">=0.3.798",
   "permissions": [
     { "kind": "process", "command": "vscode-json-language-server" },
-    { "kind": "process", "command": "vscode-json-language-server.cmd" }
+    { "kind": "process", "command": "vscode-json-language-server.cmd" },
+    {
+      "kind": "process",
+      "command": "npm",
+      "args": ["install", "--global", "--ignore-scripts", "--no-audit", "--no-fund", "vscode-langservers-extracted@4.10.0"]
+    },
+    {
+      "kind": "process",
+      "command": "npm.cmd",
+      "args": ["install", "--global", "--ignore-scripts", "--no-audit", "--no-fund", "vscode-langservers-extracted@4.10.0"]
+    }
   ],
   "requires": [
     {
@@ -16,11 +29,25 @@
         "windows": "vscode-json-language-server.cmd",
         "default": "vscode-json-language-server"
       },
+      "install": "install-server",
       "message": "%server.missing%",
       "url": "https://github.com/hrsh7th/vscode-langservers-extracted"
     }
   ],
   "contributes": {
+    "commands": [
+      {
+        "id": "install-server",
+        "title": "%install.title%",
+        "command": { "windows": "npm.cmd", "default": "npm" },
+        "args": ["install", "--global", "--ignore-scripts", "--no-audit", "--no-fund", "vscode-langservers-extracted@4.10.0"],
+        "shell": false,
+        "in": "background",
+        "cwd": "${plugin:dir}",
+        "confirm": "%install.confirm%",
+        "when": { "remote": false, "settings": { "windowsServer": "" } }
+      }
+    ],
     "settings": [
       {
         "key": "windowsServer",

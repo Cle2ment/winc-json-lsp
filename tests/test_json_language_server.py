@@ -3,6 +3,7 @@
 
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -12,7 +13,16 @@ from threading import Thread
 from time import monotonic
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+PLUGIN = REPOSITORY_ROOT / "plugins" / "cle2ment.json-lsp"
 SERVER_COMMAND = "vscode-json-language-server"
+INSTALL_ARGS = [
+    "install",
+    "--global",
+    "--ignore-scripts",
+    "--no-audit",
+    "--no-fund",
+    "vscode-langservers-extracted@4.10.0",
+]
 WINDOWS_NPM_LAUNCHER = SERVER_COMMAND + ".cmd"
 WINDOWS_EXECUTABLE = SERVER_COMMAND + ".exe"
 TIMEOUT_SECONDS = 10
@@ -20,8 +30,46 @@ TIMEOUT_SECONDS = 10
 
 class PluginManifestTests(unittest.TestCase):
     def setUp(self):
-        manifest_path = REPOSITORY_ROOT / "plugins" / "cle2ment.json-lsp" / "plugin.json"
+        manifest_path = PLUGIN / "plugin.json"
         self.manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    def test_registry_package_and_translations(self):
+        self.assertEqual(self.manifest["winc"], ">=0.3.798")
+        self.assertEqual(self.manifest["id"], PLUGIN.name)
+        self.assertEqual(self.manifest["manifestVersion"], 1)
+        self.assertEqual(self.manifest["type"], "declarative")
+        self.assertNotIn("main", self.manifest)
+        self.assertEqual(self.manifest["license"], "GPL-3.0-or-later")
+        self.assertEqual(
+            (PLUGIN / "LICENSE").read_bytes(),
+            (REPOSITORY_ROOT / "LICENSE").read_bytes(),
+        )
+        keys = set(re.findall(r"%([\w.-]+)%", json.dumps(self.manifest)))
+        locales = {path.stem for path in (PLUGIN / "locales").glob("*.json")}
+        self.assertTrue({"en-US", "zh-CN", "zh-Hant"} <= locales)
+        for locale in sorted(locales):
+            with self.subTest(locale=locale):
+                path = PLUGIN / "locales" / f"{locale}.json"
+                table = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(set(table), keys)
+                self.assertEqual(table["plugin.name"], "JSON(C)")
+                self.assertTrue(all(value.strip() for value in table.values()))
+                self.assertIn(INSTALL_ARGS[-1], table["install.confirm"])
+                doc = "README.md" if locale == "en-US" else f"README.{locale}.md"
+                self.assertTrue((PLUGIN / doc).read_text(encoding="utf-8").strip())
+
+    def test_installer_is_explicit_local_and_pinned(self):
+        (installer,) = self.manifest["contributes"]["commands"]
+        self.assertEqual(installer["id"], self.manifest["requires"][0]["install"])
+        self.assertEqual(installer["command"], {"windows": "npm.cmd", "default": "npm"})
+        self.assertEqual(installer["args"], INSTALL_ARGS)
+        self.assertIs(installer["shell"], False)
+        self.assertEqual(installer["confirm"], "%install.confirm%")
+        self.assertEqual(installer["cwd"], "${plugin:dir}")
+        self.assertNotIn("runOnSave", installer)
+        self.assertEqual(
+            installer["when"], {"remote": False, "settings": {"windowsServer": ""}}
+        )
 
     def test_windows_launcher_defaults_to_npm_with_standalone_option(self):
         launcher_settings = [
@@ -35,12 +83,14 @@ class PluginManifestTests(unittest.TestCase):
         self.assertEqual(launcher["options"], ["", SERVER_COMMAND])
         self.assertEqual(launcher["default"], "")
 
-    def test_process_permissions_are_limited_to_json_server_commands(self):
+    def test_permissions_cover_only_server_and_pinned_installer(self):
         self.assertCountEqual(
             self.manifest["permissions"],
             [
                 {"kind": "process", "command": SERVER_COMMAND},
                 {"kind": "process", "command": WINDOWS_NPM_LAUNCHER},
+                {"kind": "process", "command": "npm", "args": INSTALL_ARGS},
+                {"kind": "process", "command": "npm.cmd", "args": INSTALL_ARGS},
             ],
         )
 

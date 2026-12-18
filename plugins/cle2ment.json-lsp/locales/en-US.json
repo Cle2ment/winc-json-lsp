@@ -3,5 +3,7 @@
   "plugin.description": "Syntax diagnostics, JSON Schema validation, completions and hover for JSON and JSONC. Uses a standalone language server without VS Code.",
   "windowsServer.title": "Windows language server launcher",
   "windowsServer.description": "Use .cmd for npm or .exe for a standalone executable. Winc checks project node_modules/.bin before PATH.",
-  "server.missing": "Install Node.js and vscode-langservers-extracted. Check project node_modules/.bin or PATH for the selected launcher. Windows defaults to .cmd."
+  "server.missing": "Check node_modules/.bin and PATH. For npm, install Node.js first. On Windows choose .cmd for npm or supply the selected .exe yourself.",
+  "install.title": "Install JSON language server globally with npm",
+  "install.confirm": "Use npm to install vscode-langservers-extracted@4.10.0 globally? This downloads a bundle of language servers and may replace an existing global version. Package scripts are disabled."
 }
