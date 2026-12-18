@@ -20,7 +20,7 @@ TIMEOUT_SECONDS = 10
 
 class PluginManifestTests(unittest.TestCase):
     def setUp(self):
-        manifest_path = REPOSITORY_ROOT / "cle2ment.json-lsp" / "plugin.json"
+        manifest_path = REPOSITORY_ROOT / "plugins" / "cle2ment.json-lsp" / "plugin.json"
         self.manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     def test_windows_launcher_defaults_to_npm_with_standalone_option(self):
