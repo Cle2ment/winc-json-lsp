@@ -71,6 +71,36 @@ class PluginManifestTests(unittest.TestCase):
             installer["when"], {"remote": False, "settings": {"windowsServer": ""}}
         )
 
+    def test_snippet_defaults_expand_to_json(self):
+        self.assertCountEqual(
+            self.manifest["contributes"]["snippets"],
+            [
+                {"language": lang, "path": "snippets/schemas.json"}
+                for lang in ("json", "jsonc")
+            ],
+        )
+        path = PLUGIN / "snippets/schemas.json"
+        snippets = json.loads(path.read_text(encoding="utf-8"))
+        prefixes = set()
+        for snippet in snippets.values():
+            prefix = snippet["prefix"]
+            with self.subTest(prefix=prefix):
+                self.assertNotIn(prefix, prefixes)
+                prefixes.add(prefix)
+                body = snippet["body"]
+                text = "\n".join(body) if isinstance(body, list) else body
+                self.assertEqual(text.count("$0"), 1)
+                self.assertIn(r"\$schema", text)
+                # All placeholders here have plain, non-nested defaults.
+                text = re.sub(r"\$\{\d+:([^{}]*)\}", r"\1", text)
+                text = text.replace("$0", "").replace(r"\$", "$")
+                if prefix.startswith("schema"):
+                    text = "{" + text + "}"
+                self.assertTrue(
+                    json.loads(text)["$schema"].startswith(("https://", "./"))
+                )
+        self.assertTrue({"json-schema", "json-tsconfig", "json-package"} <= prefixes)
+
     def test_windows_launcher_defaults_to_npm_with_standalone_option(self):
         launcher_settings = [
             setting

@@ -27,5 +27,62 @@
   "Schema: Winc plugin": {
     "prefix": "schema-winc-plugin",
     "body": "\"\\$schema\": \"https://winc.si/schema/plugin.schema.json\"$0"
+  },
+  "Schema: Prettier": {
+    "prefix": "schema-prettier",
+    "body": "\"\\$schema\": \"https://www.schemastore.org/prettierrc.json\"$0"
+  },
+  "Schema: nodemon": {
+    "prefix": "schema-nodemon",
+    "body": "\"\\$schema\": \"https://www.schemastore.org/nodemon.json\"$0"
+  },
+  "Schema: Renovate": {
+    "prefix": "schema-renovate",
+    "body": "\"\\$schema\": \"https://docs.renovatebot.com/renovate-schema.json\"$0"
+  },
+  "Template: package.json": {
+    "prefix": "json-package",
+    "body": [
+      "{",
+      "  \"\\$schema\": \"https://www.schemastore.org/package.json\",",
+      "  \"name\": \"${1:my-package}\",",
+      "  \"version\": \"${2:0.1.0}\",",
+      "  \"private\": true,",
+      "  \"description\": \"${3:Package description}\"",
+      "}$0"
+    ],
+    "description": "Create a minimal private package.json without scripts"
+  },
+  "Template: tsconfig.json": {
+    "prefix": "json-tsconfig",
+    "body": [
+      "{",
+      "  \"\\$schema\": \"https://www.schemastore.org/tsconfig.json\",",
+      "  \"compilerOptions\": {",
+      "    \"target\": \"${1:ES2022}\",",
+      "    \"strict\": true,",
+      "    \"noEmit\": true",
+      "  },",
+      "  \"include\": [\"${2:src/**/*.ts}\"]",
+      "}$0"
+    ],
+    "description": "Create a TypeScript configuration for type checking"
+  },
+  "Template: JSON Schema": {
+    "prefix": "json-schema",
+    "body": [
+      "{",
+      "  \"\\$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+      "  \"title\": \"${1:Example}\",",
+      "  \"type\": \"object\",",
+      "  \"properties\": {",
+      "    \"${2:name}\": {",
+      "      \"type\": \"string\",",
+      "      \"description\": \"${3:Display name}\"",
+      "    }",
+      "  }",
+      "}$0"
+    ],
+    "description": "Create a draft 2020-12 JSON Schema with an example property"
   }
 }
