@@ -1,6 +1,6 @@
-<p align="center"><a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a></p>
-
 # JSON(C) · JSON and JSONC support for Winc
+
+<p align="center"><a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a></p>
 
 JSON(C) adds syntax diagnostics, JSON Schema validation, completion, hover help and 13 snippets to Winc. It runs the standalone `vscode-json-language-server`. You don’t need VS Code.
 

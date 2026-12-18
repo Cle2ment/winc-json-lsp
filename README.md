@@ -1,6 +1,6 @@
-<p align="center"><a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a></p>
-
 # JSON(C) · Winc 的 JSON / JSONC 语言支持
+
+<p align="center"><a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a></p>
 
 JSON(C) 为 Winc 提供语法诊断、JSON Schema 校验、补全、悬停说明和 13 个代码片段。它使用独立的 `vscode-json-language-server`，无需安装 VS Code。
 

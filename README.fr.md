@@ -1,6 +1,6 @@
-<p align="center"><a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a></p>
-
 # JSON(C) · Prise en charge de JSON et JSONC dans Winc
+
+<p align="center"><a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a></p>
 
 JSON(C) ajoute à Winc les diagnostics de syntaxe, la validation par schéma JSON, la saisie semi-automatique, l’aide au survol et 13 extraits de code. Le plugin utilise le serveur autonome `vscode-json-language-server`. Il n’est pas nécessaire d’installer VS Code.
 

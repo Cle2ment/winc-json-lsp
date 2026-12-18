@@ -81,8 +81,9 @@ class RequestTranslationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "README.md"
-            body = "# 标题\n\n1. 安装\n\n   ```sh\n   echo 安装\n   ```\n"
-            source.write_text(translate.README_HEADER + body, encoding="utf-8")
+            body = "1. 安装\n\n   ```sh\n   echo 安装\n   ```\n"
+            navigation = translate.README_NAVIGATION
+            source.write_text(f"# 标题\n\n{navigation}\n\n{body}", encoding="utf-8")
 
             def read_completion():
                 payload = json.loads(self.connection.request.call_args.args[2])
@@ -95,15 +96,21 @@ class RequestTranslationTests(unittest.TestCase):
                 self.assertEqual(
                     request, {"readme": "# 标题\n\n1. 安装\n\n@@CODE_0@@\n"}
                 )
-                return self.completion(json.dumps(request))
+                title = "# Title" if self.response.read.call_count == 1 else "# Titre"
+                return self.completion(
+                    json.dumps({"readme": request["readme"].replace("# 标题", title)})
+                )
 
             self.response.read.side_effect = read_completion
             translate.translate_readme(root, translate.request_translation)
 
-            for name in ("README.en.md", "README.fr.md"):
+            for name, title in (
+                ("README.en.md", "# Title"),
+                ("README.fr.md", "# Titre"),
+            ):
                 self.assertEqual(
                     (root / name).read_text(encoding="utf-8"),
-                    translate.README_HEADER + body,
+                    f"{title}\n\n{navigation}\n\n{body}",
                 )
 
     def test_readme_request_rejects_marker_moved_into_prose(self):
@@ -240,17 +247,29 @@ class TranslateReadmeTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        self.header = (
+        self.navigation = (
             '<p align="center"><a href="README.md">简体中文</a> · '
-            '<a href="README.en.md">English</a> · <a href="README.fr.md">Français</a></p>\n\n'
+            '<a href="README.en.md">English</a> · <a href="README.fr.md">Français</a></p>'
         )
+        self.title = "# JSON(C) · 指南"
         self.body = (
-            "# JSON(C)\n\n## 指南\n\n"
+            "## 指南\n\n"
             "1. 阅读[指南](docs/guide.md)，再使用 `demo.json`。\n\n"
             "   ```sh\n   echo example\n   ```\n"
         )
+        self.original = f"{self.title}\n\n{self.navigation}\n\n{self.body}"
+        self.markdown = f"{self.title}\n\n{self.body}"
         self.source = self.root / "README.md"
-        self.source.write_text(self.header + self.body, encoding="utf-8")
+        self.source.write_text(self.original, encoding="utf-8")
+
+    def test_checked_in_readmes_place_navigation_below_h1(self):
+        for name in ("README.md", "README.en.md", "README.fr.md"):
+            with self.subTest(readme=name):
+                lines = (translate.ROOT / name).read_text(encoding="utf-8").splitlines()
+                self.assertRegex(lines[0], r"^# \S")
+                self.assertEqual(lines[1:4], ["", self.navigation, ""])
+                self.assertTrue(lines[4].strip())
+                self.assertEqual(lines.count(self.navigation), 1)
 
     def test_readme_targets_keep_header_and_sources(self):
         plugin = self.root / "plugins" / "cle2ment.json-lsp" / "locales" / "zh-CN.json"
@@ -259,8 +278,10 @@ class TranslateReadmeTests(unittest.TestCase):
         translated = {"en-US": "Guide", "fr-FR": "Documentation"}
 
         def request(locale, source):
-            self.assertEqual(source, {"readme": self.body})
-            return json.dumps({"readme": self.body.replace("指南", translated[locale])})
+            self.assertEqual(source, {"readme": self.markdown})
+            return json.dumps(
+                {"readme": self.markdown.replace("指南", translated[locale])}
+            )
 
         mock_request = mock.Mock(side_effect=request)
         translate.translate_readme(self.root, mock_request)
@@ -280,22 +301,28 @@ class TranslateReadmeTests(unittest.TestCase):
         for name, locale in (("README.en.md", "en-US"), ("README.fr.md", "fr-FR")):
             self.assertEqual(
                 (self.root / name).read_text(encoding="utf-8"),
-                self.header + self.body.replace("指南", translated[locale]),
+                self.original.replace("指南", translated[locale]),
             )
-        self.assertEqual(
-            self.source.read_text(encoding="utf-8"), self.header + self.body
-        )
+        self.assertEqual(self.source.read_text(encoding="utf-8"), self.original)
         self.assertEqual(tuple(plugin.parent.iterdir()), (plugin,))
         self.assertEqual(plugin.read_bytes(), b"{}\n")
 
     def test_rejects_bad_source_header_before_request(self):
-        self.source.write_text(
-            self.header.rstrip() + "\n" + self.body, encoding="utf-8"
-        )
-        request = mock.Mock()
-        with self.assertRaisesRegex(ValueError, "language header"):
-            translate.translate_readme(self.root, request)
-        request.assert_not_called()
+        for invalid in (
+            f"{self.navigation}\n\n{self.markdown}",
+            self.original.replace("\n\n", "\n", 1),
+            self.original.replace("# JSON(C)", "## JSON(C)", 1),
+            self.original.replace(self.navigation, self.navigation + "\n"),
+            self.original.replace(
+                self.navigation, self.navigation.replace("English", "EN")
+            ),
+        ):
+            with self.subTest(invalid=invalid):
+                self.source.write_text(invalid, encoding="utf-8")
+                request = mock.Mock()
+                with self.assertRaisesRegex(ValueError, "language navigation"):
+                    translate.translate_readme(self.root, request)
+                request.assert_not_called()
 
     def test_invalid_second_translation_does_not_write_either_target(self):
         english, french = (
@@ -303,9 +330,14 @@ class TranslateReadmeTests(unittest.TestCase):
         )
         english.write_bytes(b"old English\n")
         french.write_bytes(b"old French\n")
-        valid = self.body.replace("指南", "Guide")
+        valid = self.markdown.replace("指南", "Guide")
         for invalid in (
             {"readme": valid, "locales": {}},
+            {"readme": "\n" + valid},
+            {"readme": "Introduction\n\n" + valid},
+            {"readme": valid.replace("# JSON(C) · Guide", "# ###", 1)},
+            {"readme": valid.replace("# JSON(C) · Guide", "## JSON(C) · Guide", 1)},
+            {"readme": valid.replace("\n\n", f"\n\n{self.navigation}\n\n", 1)},
             {"readme": valid.replace("## Guide", "### Guide")},
             {"readme": valid.replace("   ```", "```")},
             {"readme": valid.replace("echo example", "echo other")},
