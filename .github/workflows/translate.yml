@@ -47,6 +47,7 @@ jobs:
         with:
           base: master
           branch: automation/plugin-translations
+          sign-commits: true
           add-paths: |
             plugins/cle2ment.json-lsp/locales/*.json
             plugins/cle2ment.json-lsp/README*.md
